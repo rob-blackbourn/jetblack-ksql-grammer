@@ -72,7 +72,7 @@ type_statement : CREATE TYPE (IF NOT EXISTS)? identifier AS type                
                | DROP TYPE (IF EXISTS)? identifier                                                                             # drop_type
 
 create_statement : CREATE (OR REPLACE)? (SOURCE)? STREAM (IF NOT EXISTS)? source_name (table_elements)? (WITH table_properties)? # create_stream
-                 | CREATE (OR REPLACE)? STREAM (IF NOT EXISTS)? source_name (WITH table_properties)? AS query                    # create_stream_ss
+                 | CREATE (OR REPLACE)? STREAM (IF NOT EXISTS)? source_name (WITH table_properties)? AS query                    # create_stream_as
                  | CREATE (OR REPLACE)? (SOURCE)? TABLE (IF NOT EXISTS)? source_name (table_elements)? (WITH table_properties)?  # create_table
                  | CREATE (OR REPLACE)? TABLE (IF NOT EXISTS)? source_name (WITH table_properties)? AS query                     # create_table_as
                  | CREATE (SINK | SOURCE) CONNECTOR (IF NOT EXISTS)? identifier WITH table_properties                            # create_connector
