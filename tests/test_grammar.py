@@ -2,7 +2,14 @@
 
 from lark import Lark
 
-from jetblack_ksql_grammar import KSQL_GRAMMAR
+from jetblack_ksql_grammar import (
+    KSQL_GRAMMAR,
+    KsqlTransformer,
+    DropConnectorStatement,
+    DropStreamStatement,
+    DropTableStatement,
+)
+
 
 def test_create_stream() -> None:
 
@@ -22,6 +29,7 @@ WITH (
 );
 """
     ksql_parser.parse(ksql)
+
 
 def test_create_table() -> None:
 
@@ -43,6 +51,7 @@ AS
 
     ksql_parser.parse(ksql)
 
+
 def test_create_derived_table() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
@@ -63,6 +72,7 @@ AS
 
     ksql_parser.parse(ksql)
 
+
 def test_create_push_query() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
@@ -79,6 +89,7 @@ EMIT CHANGES;
 
     ksql_parser.parse(ksql)
 
+
 def test_insert_values() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
@@ -94,6 +105,7 @@ INSERT INTO riderLocations (profileId, latitude, longitude) VALUES ('4ddad000', 
 
     ksql_parser.parse(ksql)
 
+
 def test_pull_query() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
@@ -104,10 +116,11 @@ SELECT * from ridersNearMountainView WHERE distanceInMiles <= 10;
 
     ksql_parser.parse(ksql)
 
+
 def test_pause() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 PAUSE ALL;
 PAUSE QUERY1;
@@ -115,10 +128,11 @@ PAUSE QUERY1;
 
     ksql_parser.parse(ksql)
 
+
 def test_resume() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 RESUME ALL;
 RESUME QUERY1;
@@ -126,20 +140,22 @@ RESUME QUERY1;
 
     ksql_parser.parse(ksql)
 
+
 def test_simple_query() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 SELECT * FROM TEST1;
 """
 
     ksql_parser.parse(ksql)
 
+
 def test_simple_query_with_alias() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 SELECT * FROM TEST1 t;
 SELECT * FROM TEST1 AS t;
@@ -147,10 +163,11 @@ SELECT * FROM TEST1 AS t;
 
     ksql_parser.parse(ksql)
 
+
 def test_join_query() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 SELECT
     *
@@ -163,6 +180,7 @@ ON
 """
 
     ksql_parser.parse(ksql)
+
 
 def test_join_query_with_aliases() -> None:
 
@@ -194,7 +212,7 @@ ON
 def test_select_struct_all() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 SELECT NESTED_ORDER_COL->* FROM NESTED_STREAM;
 SELECT NESTED_ORDER_COL->ITEMINFO->* FROM NESTED_STREAM;
@@ -202,10 +220,11 @@ SELECT NESTED_ORDER_COL->ITEMINFO->* FROM NESTED_STREAM;
 
     ksql_parser.parse(ksql)
 
+
 def test_boolean_logical() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 SELECT
     10,
@@ -230,7 +249,7 @@ OR
 def test_select_hopping_window() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 SELECT
     itemid,
@@ -247,10 +266,11 @@ GROUP BY
 
     ksql_parser.parse(ksql)
 
+
 def test_select_session_window() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 SELECT
     itemid,
@@ -271,7 +291,7 @@ GROUP BY
 def test_show() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 SHOW TOPICS;
 SHOW TOPICS EXTENDED;
@@ -284,30 +304,33 @@ SHOW PROPERTIES;
 
     ksql_parser.parse(ksql)
 
+
 def test_set_properties() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 SET 'auto.offset.reset' = 'earliest';
 """
 
     ksql_parser.parse(ksql)
 
+
 def test_alter_system_properties() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 ALTER SYSTEM 'ksql.persistent.prefix' = 'test';
 """
 
     ksql_parser.parse(ksql)
 
+
 def test_drop() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 DROP STREAM STREAM1;
 DROP TABLE TABLE1;
@@ -315,12 +338,20 @@ DROP STREAM IF EXISTS STREAM1;
 DROP TABLE IF EXISTS TABLE1;
 """
 
-    ksql_parser.parse(ksql)
+    tree = ksql_parser.parse(ksql)
+    transformer = KsqlTransformer()
+    statements = transformer.transform(tree)
+    assert len(statements) == 4
+    assert statements[0] == DropStreamStatement(False, "STREAM1", False)
+    assert statements[1] == DropTableStatement(False, "TABLE1", False)
+    assert statements[2] == DropStreamStatement(True, "STREAM1", False)
+    assert statements[3] == DropTableStatement(True, "TABLE1", False)
+
 
 def test_insert_into() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
-    
+
     ksql = """\
 INSERT INTO
     test0
