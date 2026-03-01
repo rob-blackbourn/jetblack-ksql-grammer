@@ -1,9 +1,35 @@
 from lark import Transformer, Token
 
-from .models import DropStreamStatement, DropTableStatement
+from .models import (
+    DropStreamStatement,
+    DropTableStatement,
+    Fragment
+)
 
 
-class KsqlTransformer(Transformer):
+class KsqlFragmentTransformer(Transformer):
+
+    def _to_fragment(self, tokens: list[Token]) -> Fragment:
+        name = " ".join(token.type for token in tokens)
+        return Fragment(name)
+
+    def delete_topic(self, tokens: list[Token]) -> Fragment:
+        return self._to_fragment(tokens)
+
+    def drop_connector(self, tokens: list[Token]) -> Fragment:
+        return self._to_fragment(tokens)
+
+    def drop_stream(self, tokens: list[Token]) -> Fragment:
+        return self._to_fragment(tokens)
+
+    def drop_table(self, tokens: list[Token]) -> Fragment:
+        return self._to_fragment(tokens)
+
+    def if_exists(self, tokens: list[Token]) -> Fragment:
+        return self._to_fragment(tokens)
+
+
+class KsqlTransformer(KsqlFragmentTransformer):
 
     def statements(self, value):
         return value
@@ -11,59 +37,33 @@ class KsqlTransformer(Transformer):
     def command_statement(self, value):
         return value[0]
 
-    def drop_stream(self, value: list[Token | str]) -> DropStreamStatement:
-        assert len(value) >= 3, "must be att least 'DROP STREAM <name>"
-        a, b, *rest = value
-        assert isinstance(a, Token) and a.type == 'DROP'
-        assert isinstance(b, Token) and b.type == 'STREAM'
+    def drop_stream_statement(self, value: list[Fragment | str]) -> DropStreamStatement:
+        item, *value = value
+        assert item == Fragment.DROP_STREAM
 
-        if isinstance(rest[0], Token):
-            assert len(value) >= 3
-            c, d, *rest = rest
-            assert isinstance(c, Token) and c.type == 'IF'
-            assert isinstance(d, Token) and d.type == 'EXISTS'
-            if_exists = True
+        item, *value = value
+        if_exists = item == Fragment.IF_EXISTS
+        if not if_exists:
+            source_name = item
         else:
-            if_exists = False
+            source_name, *value = value
 
-        source_name, rest = rest[0], rest[1:]
-
-        if len(rest) > 0:
-            assert len(rest) == 2
-            e, f = rest
-            assert isinstance(e, Token) and e.type == 'DELETE'
-            assert isinstance(f, Token) and f.type == 'TOPIC'
-            delete_topic = True
-        else:
-            delete_topic = False
+        delete_topic = len(value) == 1 and value[0] == Fragment.DELETE_TOPIC
 
         return DropStreamStatement(if_exists, source_name, delete_topic)
 
-    def drop_table(self, value: list[Token | str]) -> DropTableStatement:
-        assert len(value) >= 3, "must be att least 'DROP STREAM <name>"
-        a, b, *rest = value
-        assert isinstance(a, Token) and a.type == 'DROP'
-        assert isinstance(b, Token) and b.type == 'TABLE'
+    def drop_table_statement(self, value: list[Token | str]) -> DropTableStatement:
+        item, *value = value
+        assert item == Fragment.DROP_TABLE
 
-        if isinstance(rest[0], Token):
-            assert len(value) >= 3
-            c, d, *rest = rest
-            assert isinstance(c, Token) and c.type == 'IF'
-            assert isinstance(d, Token) and d.type == 'EXISTS'
-            if_exists = True
+        item, *value = value
+        if_exists = item == Fragment.IF_EXISTS
+        if not if_exists:
+            source_name = item
         else:
-            if_exists = False
+            source_name, *value = value
 
-        source_name, rest = rest[0], rest[1:]
-
-        if len(rest) > 0:
-            assert len(rest) == 2
-            e, f = rest
-            assert isinstance(e, Token) and e.type == 'DELETE'
-            assert isinstance(f, Token) and f.type == 'TOPIC'
-            delete_topic = True
-        else:
-            delete_topic = False
+        delete_topic = len(value) == 1 and value[0] == Fragment.DELETE_TOPIC
 
         return DropTableStatement(if_exists, source_name, delete_topic)
 

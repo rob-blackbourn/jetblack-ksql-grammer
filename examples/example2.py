@@ -18,7 +18,8 @@ DROP STREAM IF EXISTS foo DELETE TOPIC;
 
     transformer = KsqlTransformer()
     statements = transformer.transform(tree)
-    print(statements)
+    for statement in statements:
+        print(statement)
 
 
 if __name__ == '__main__':

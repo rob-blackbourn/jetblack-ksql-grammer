@@ -4,6 +4,7 @@ from .models import (
     DropConnectorStatement,
     DropStreamStatement,
     DropTableStatement,
+    Fragment,
 )
 
 from .transformer import KsqlTransformer
@@ -14,6 +15,7 @@ __all__ = [
     'DropConnectorStatement',
     'DropStreamStatement',
     'DropTableStatement',
+    'Fragment',
 
     'KsqlTransformer'
 ]
