@@ -77,11 +77,13 @@ create_statement : CREATE (OR REPLACE)? (SOURCE)? STREAM (IF NOT EXISTS)? source
                  | CREATE (OR REPLACE)? TABLE (IF NOT EXISTS)? source_name (WITH table_properties)? AS query                     # create_table_as
                  | CREATE (SINK | SOURCE) CONNECTOR (IF NOT EXISTS)? identifier WITH table_properties                            # create_connector
 
-drop_statement : drop_stream if_exists? source_name delete_topic?      -> drop_stream_statement
-               | DROP TABLE (IF EXISTS)? source_name (DELETE TOPIC)?   -> drop_table
-               | DROP CONNECTOR (IF EXISTS)? identifier                -> drop_connector
+drop_statement : drop_stream if_exists? source_name delete_topic?  -> drop_stream_statement
+               | drop_table if_exists? source_name delete_topic?   -> drop_table_statement
+               | drop_connector if_exists? identifier              -> drop_connector_statement
 
+drop_connector : DROP CONNECTOR
 drop_stream : DROP STREAM
+drop_table : DROP TABLE
 
 if_exists : IF EXISTS
 

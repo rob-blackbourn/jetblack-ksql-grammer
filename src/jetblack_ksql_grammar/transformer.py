@@ -1,6 +1,7 @@
 from lark import Transformer, Token
 
 from .models import (
+    DropConnectorStatement,
     DropStreamStatement,
     DropTableStatement,
     Fragment
@@ -9,24 +10,22 @@ from .models import (
 
 class KsqlFragmentTransformer(Transformer):
 
+    _METHOD_NAMES = (
+        "delete_topic",
+        "drop_connector",
+        "drop_stream",
+        "drop_table",
+        "if_exists",
+    )
+
+    def __init__(self, visit_tokens=True):
+        super().__init__(visit_tokens)
+        for method_name in self._METHOD_NAMES:
+            setattr(self, method_name, self._to_fragment)
+
     def _to_fragment(self, tokens: list[Token]) -> Fragment:
         name = " ".join(token.type for token in tokens)
         return Fragment(name)
-
-    def delete_topic(self, tokens: list[Token]) -> Fragment:
-        return self._to_fragment(tokens)
-
-    def drop_connector(self, tokens: list[Token]) -> Fragment:
-        return self._to_fragment(tokens)
-
-    def drop_stream(self, tokens: list[Token]) -> Fragment:
-        return self._to_fragment(tokens)
-
-    def drop_table(self, tokens: list[Token]) -> Fragment:
-        return self._to_fragment(tokens)
-
-    def if_exists(self, tokens: list[Token]) -> Fragment:
-        return self._to_fragment(tokens)
 
 
 class KsqlTransformer(KsqlFragmentTransformer):
@@ -36,6 +35,19 @@ class KsqlTransformer(KsqlFragmentTransformer):
 
     def command_statement(self, value):
         return value[0]
+
+    def drop_connector_statement(self, value: list[Fragment | str]) -> DropConnectorStatement:
+        item, *value = value
+        assert item == Fragment.DROP_CONNECTOR
+
+        item, *value = value
+        if_exists = item == Fragment.IF_EXISTS
+        if not if_exists:
+            identifier = item
+        else:
+            identifier, *value = value
+
+        return DropConnectorStatement(if_exists, identifier)
 
     def drop_stream_statement(self, value: list[Fragment | str]) -> DropStreamStatement:
         item, *value = value
