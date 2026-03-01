@@ -6,6 +6,7 @@ from .models import (
     DropConnectorStatement,
     DropStreamStatement,
     DropTableStatement,
+    Fragment
 )
 
 
@@ -13,7 +14,31 @@ def _is_topic_type(value: Any, name: str) -> bool:
     return isinstance(value, Token) and value.type == name
 
 
-class KsqlTransformer(Transformer):
+def _is_fragment_type(value: Any, fragment: Fragment) -> bool:
+    return isinstance(value, Fragment) and value == fragment
+
+
+class KsqlFragmentTransformer(Transformer):
+
+    _METHOD_NAMES = (
+        "delete_topic",
+        "drop_connector",
+        "drop_stream",
+        "drop_table",
+        "if_exists",
+    )
+
+    def __init__(self, visit_tokens=True):
+        super().__init__(visit_tokens)
+        for method_name in self._METHOD_NAMES:
+            setattr(self, method_name, self._to_fragment)
+
+    def _to_fragment(self, tokens: list[Token]) -> Fragment:
+        name = " ".join(token.type for token in tokens)
+        return Fragment(name)
+
+
+class KsqlTransformer(KsqlFragmentTransformer):
 
     def statements(self, value):
         return value
@@ -23,10 +48,10 @@ class KsqlTransformer(Transformer):
 
     def drop_connector_statement(self, value: list[Token | str]) -> DropConnectorStatement:
         item, *value = value
-        assert _is_topic_type(item, "DROP_CONNECTOR")
+        assert _is_fragment_type(item, Fragment.DROP_CONNECTOR)
 
         item, *value = value
-        if_exists = _is_topic_type(item, "IF_EXISTS")
+        if_exists = _is_fragment_type(item, Fragment.IF_EXISTS)
         if not if_exists:
             identifier = item
         else:
@@ -36,10 +61,10 @@ class KsqlTransformer(Transformer):
 
     def drop_stream_statement(self, value: list[Token | str]) -> DropStreamStatement:
         item, *value = value
-        assert _is_topic_type(item, "DROP_STREAM")
+        assert _is_fragment_type(item, Fragment.DROP_STREAM)
 
         item, *value = value
-        if_exists = _is_topic_type(item, "IF_EXISTS")
+        if_exists = _is_fragment_type(item, Fragment.IF_EXISTS)
         if not if_exists:
             source_name = item
         else:
@@ -47,17 +72,17 @@ class KsqlTransformer(Transformer):
 
         delete_topic = (
             len(value) == 1 and
-            _is_topic_type(value[0], "DELETE_TOPIC")
+            _is_fragment_type(value[0], Fragment.DELETE_TOPIC)
         )
 
         return DropStreamStatement(if_exists, source_name, delete_topic)
 
     def drop_table_statement(self, value: list[Token | str]) -> DropTableStatement:
         item, *value = value
-        assert _is_topic_type(item, "DROP_TABLE")
+        assert _is_fragment_type(item, Fragment.DROP_TABLE)
 
         item, *value = value
-        if_exists = _is_topic_type(item, "IF_EXISTS")
+        if_exists = _is_fragment_type(item, Fragment.IF_EXISTS)
         if not if_exists:
             source_name = item
         else:
@@ -65,7 +90,7 @@ class KsqlTransformer(Transformer):
 
         delete_topic = (
             len(value) == 1 and
-            _is_topic_type(value[0], "DELETE_TOPIC")
+            _is_fragment_type(value[0], Fragment.DELETE_TOPIC)
         )
 
         return DropTableStatement(if_exists, source_name, delete_topic)
