@@ -71,15 +71,15 @@ describe_statement : DESCRIBE source_name EXTENDED?         # describe_stream
 type_statement : CREATE TYPE (IF NOT EXISTS)? identifier AS type                                                               # register_type
                | DROP TYPE (IF EXISTS)? identifier                                                                             # drop_type
 
-create_statement : CREATE or_replace? SOURCE? STREAM if_not_exists? source_name table_elements? with_table_properties?  # create_stream
-                 | CREATE or_replace? STREAM if_not_exists? source_name with_table_properties? AS query                 # create_stream_as
-                 | CREATE or_replace? SOURCE? TABLE if_not_exists? source_name table_elements? with_table_properties?   # create_table
-                 | CREATE or_replace? TABLE if_not_exists? source_name with_table_properties? AS query                  # create_table_as
-                 | CREATE (SINK | SOURCE) CONNECTOR if_not_exists? identifier with_table_properties                     # create_connector
+create_statement : CREATE or_replace? SOURCE? STREAM if_not_exists? source_name table_elements? with_table_properties?  -> create_stream_statement
+                 | CREATE or_replace? STREAM if_not_exists? source_name with_table_properties? as_query                 -> create_stream_as_statement
+                 | CREATE or_replace? SOURCE? TABLE if_not_exists? source_name table_elements? with_table_properties?   -> create_table_statement
+                 | CREATE or_replace? TABLE if_not_exists? source_name with_table_properties? as_query                  -> create_table_as_statement
+                 | CREATE (SINK | SOURCE) CONNECTOR if_not_exists? identifier with_table_properties                     -> create_connector_statement
 
 or_replace : OR REPLACE
 if_not_exists : IF NOT EXISTS
-with_table_properties : WITH table_properties
+as_query : AS query
 
 drop_statement : drop_stream if_exists? source_name delete_topic?  -> drop_stream_statement
                | drop_table if_exists? source_name delete_topic?   -> drop_table_statement
@@ -95,8 +95,10 @@ delete_topic: DELETE TOPIC
 
 alter_statement : ALTER (STREAM | TABLE) source_name alter_option ("," alter_option)*                                           # alter_source
 
-insert_statement : INSERT INTO source_name (WITH table_properties)? query  -> insert_into
+insert_statement : INSERT INTO source_name with_table_properties? query  -> insert_into
                  | INSERT INTO source_name (columns)? VALUES values        -> insert_values
+
+with_table_properties : WITH table_properties
 
 query : SELECT select_item ("," select_item)* FROM relation (WINDOW  window_expression)? (WHERE boolean_expression)? (GROUP BY group_by)? (PARTITION BY partition_by)? (HAVING boolean_expression)? (EMIT result_materialization)? limit_clause?
 

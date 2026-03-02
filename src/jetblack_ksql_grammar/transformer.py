@@ -3,6 +3,7 @@ from typing import Any
 from lark import Transformer, Token
 
 from .models import (
+    CreateStreamStatement,
     DropConnectorStatement,
     DropStreamStatement,
     DropTableStatement,
@@ -26,10 +27,13 @@ class KsqlFragmentTransformer(Transformer):
         "drop_stream",
         "drop_table",
         "if_exists",
+        "if_not_exists",
+        "or_replace",
     )
 
     def __init__(self, visit_tokens=True):
         super().__init__(visit_tokens)
+        # All the methods do the same thing, so generate them.
         for method_name in self._METHOD_NAMES:
             setattr(self, method_name, self._to_fragment)
 
@@ -45,6 +49,9 @@ class KsqlTransformer(KsqlFragmentTransformer):
 
     def command_statement(self, value):
         return value[0]
+
+    def create_stream_statement(self, value) -> CreateStreamStatement:
+        return CreateStreamStatement()
 
     def drop_connector_statement(self, value: list[Token | str]) -> DropConnectorStatement:
         item, *value = value

@@ -7,3 +7,5 @@ class Fragment(StrEnum):
     DROP_STREAM = "DROP STREAM"
     DROP_TABLE = "DROP TABLE"
     IF_EXISTS = "IF EXISTS"
+    IF_NOT_EXISTS = "IF NOT EXISTS"
+    OR_REPLACE = "OR REPLACE"

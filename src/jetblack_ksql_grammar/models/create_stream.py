@@ -1,0 +1,2 @@
+class CreateStreamStatement:
+    pass
