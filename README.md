@@ -1,3 +1,3 @@
 # jetblack-ksql-grammar
 
-Let's go psycho!
+Experiments with ksqldb grammar.
