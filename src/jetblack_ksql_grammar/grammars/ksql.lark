@@ -35,9 +35,9 @@ resource_name : identifier
 variable_statement : DEFINE variable_name EQ variable_value  # define_variable
                    | UNDEFINE variable_name                  # undefine_variable
 
-property_statement : SET STRING EQ STRING                    # set_property
-                   | ALTER SYSTEM STRING EQ STRING           # alter_system_property
-                   | UNSET STRING                            # unset_property
+property_statement : SET STRING EQ STRING                    -> set_property
+                   | ALTER SYSTEM STRING EQ STRING           -> alter_system
+                   | UNSET STRING                            -> unset_property
 
 print : PRINT resource_name print_clause
 

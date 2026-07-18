@@ -2,6 +2,7 @@ from enum import StrEnum
 
 
 class Fragment(StrEnum):
+    ALTER_SYSTEM = "ALTER SYSTEM"
     DELETE_TOPIC = "DELETE TOPIC"
     DROP_CONNECTOR = "DROP CONNECTOR"
     DROP_STREAM = "DROP STREAM"

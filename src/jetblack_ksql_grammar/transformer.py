@@ -3,6 +3,7 @@ from typing import Any
 from lark import Transformer, Token
 
 from .models import (
+    AlterSystem,
     CreateStreamStatement,
     DropConnectorStatement,
     DropStreamStatement,
@@ -52,6 +53,22 @@ class KsqlTransformer(KsqlFragmentTransformer):
 
     def create_stream_statement(self, value) -> CreateStreamStatement:
         return CreateStreamStatement()
+
+    def alter_system(self, tokens: list[Token]) -> AlterSystem:
+        alter, system, name, equals, value = tokens
+        assert alter.type == "ALTER"
+        assert system.type == "SYSTEM"
+        assert name.type == "STRING"
+        assert equals.type == "EQ"
+        assert value.type == "STRING"
+
+        return AlterSystem(name.value[1:-1], value.value[1:-1])
+
+    def set_property(self, value: Any) -> Any:
+        return value
+
+    def unset_property(self, value: Any) -> Any:
+        return value
 
     def drop_connector_statement(self, value: list[Token | str]) -> DropConnectorStatement:
         item, *value = value

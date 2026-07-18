@@ -11,6 +11,21 @@ from jetblack_ksql_grammar import (
 )
 
 
+def test_alter_system() -> None:
+
+    ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
+
+    ksql = """\
+ALTER SYSTEM 'auto.offset.reset' = 'earliest';
+"""
+    tree = ksql_parser.parse(ksql)
+    transformer = KsqlTransformer()
+    statements = transformer.transform(tree)
+    assert len(statements) == 1
+    statement = statements[0]
+    assert statement.to_sql() == ksql.strip()
+
+
 def test_create_stream() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
