@@ -9,9 +9,12 @@ from .models import (
     DropStreamStatement,
     DropTableStatement,
     Fragment,
+    IntervalClause,
+    Print,
     SetProperty,
     UnsetProperty,
 )
+from .utils import as_int_or_float
 
 
 def _is_topic_type(value: Any, name: str) -> bool:
@@ -83,6 +86,21 @@ class KsqlTransformer(KsqlFragmentTransformer):
 
         return UnsetProperty(name.value[1:-1])
 
+    def print(self, tokens: list[Token | str | IntervalClause]) -> Print:
+        keyword, identifier, *rest = tokens
+        assert isinstance(keyword, Token) and keyword.type == "PRINT"
+        assert isinstance(identifier, str)
+        if rest and isinstance(rest[0], IntervalClause):
+            interval: IntervalClause | None = rest[0]
+            rest = rest[1:]
+        else:
+            interval = None
+        if rest and isinstance(rest[0], Token) and rest[0].type == "LIMIT":
+            limit: int | None = int(rest[0].value)
+        else:
+            limit = None
+        return Print(identifier, False, interval, limit)
+
     def drop_connector_statement(self, value: list[Token | str]) -> DropConnectorStatement:
         item, *value = value
         assert _is_fragment_type(item, Fragment.DROP_CONNECTOR)
@@ -132,8 +150,20 @@ class KsqlTransformer(KsqlFragmentTransformer):
 
         return DropTableStatement(if_exists, source_name, delete_topic)
 
+    def interval_clause(self, value: list[Token]) -> IntervalClause:
+        interval_type, interval = value
+        assert interval_type.type == "INTERVAL"
+        assert interval.type == "INT_VALUE"
+        return IntervalClause(
+            interval_type.value,
+            int(interval.value)
+        )
+
     def source_name(self, value: list[str]) -> str:
         return value[0]
 
     def identifier(self, tokens: list[Token]) -> str:
         return tokens[0].value
+
+    def resource_name(self, tokens: list[str]) -> str:
+        return tokens[0]

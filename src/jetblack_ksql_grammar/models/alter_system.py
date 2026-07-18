@@ -1,5 +1,3 @@
-from typing import override
-
 from .statement import Statement
 
 
@@ -9,11 +7,8 @@ class AlterSystem(Statement):
         self.config_name = config_name
         self.value = value
 
-    def to_sql(self) -> str:
-        return f"ALTER SYSTEM '{self.config_name}' = '{self.value}';"
-
     def __str__(self) -> str:
-        return self.to_sql()
+        return f"ALTER SYSTEM '{self.config_name}' = '{self.value}';"
 
     def __repr__(self) -> str:
         return f"AlterSystem({self.config_name=},{self.value=})"

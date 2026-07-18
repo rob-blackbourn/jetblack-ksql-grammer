@@ -29,9 +29,6 @@ assert_statement : ASSERT VALUES source_name columns? VALUES values             
 
 run_script : RUN SCRIPT STRING
 
-resource_name : identifier
-              | STRING
-
 variable_statement : DEFINE variable_name EQ variable_value  # define_variable
                    | UNDEFINE variable_name                  # undefine_variable
 
@@ -39,11 +36,16 @@ property_statement : SET STRING EQ STRING                    -> set_property
                    | ALTER SYSTEM STRING EQ STRING           -> alter_system
                    | UNSET STRING                            -> unset_property
 
-print : PRINT resource_name print_clause
+print : PRINT resource_name from_beginning? interval_clause? limit_clause?
+
+from_beginning: FROM BEGINNING
 
 debug_statement : EXPLAIN  (statement | identifier)                                             # explain
                 | ASSERT (NOT EXISTS)? TOPIC resource_name (WITH table_properties)? timeout?    # assert_topic
                 | ASSERT (NOT EXISTS)? SCHEMA (SUBJECT resource_name)? (ID literal)? timeout?   # assert_schema
+
+resource_name : identifier
+              | STRING
 
 flow_statement : TERMINATE identifier                                                                                          # terminate_query
                | TERMINATE ALL                                                                                                 # terminate_query
@@ -121,11 +123,9 @@ table_properties : "(" table_property ("," table_property)* ")"
 
 table_property : (identifier | STRING) EQ literal
 
-print_clause : (FROM BEGINNING)? interval_clause? limit_clause?
+interval_clause : (INTERVAL | SAMPLE) INT_VALUE
 
-interval_clause : (INTERVAL | SAMPLE) number
-
-limit_clause : LIMIT number
+limit_clause : LIMIT INT_VALUE
 
 retention_clause : RETENTION number window_unit
 

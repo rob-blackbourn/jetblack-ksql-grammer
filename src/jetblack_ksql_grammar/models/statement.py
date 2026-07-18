@@ -1,8 +1,5 @@
-from abc import ABCMeta, abstractmethod
+from abc import ABCMeta
 
 
 class Statement(metaclass=ABCMeta):
-
-    @abstractmethod
-    def to_sql(self) -> str:
-        ...
+    pass

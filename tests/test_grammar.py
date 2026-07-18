@@ -23,7 +23,52 @@ ALTER SYSTEM 'auto.offset.reset' = 'earliest';
     statements = transformer.transform(tree)
     assert len(statements) == 1
     statement = statements[0]
-    assert statement.to_sql() == ksql.strip()
+    assert str(statement) == ksql.strip()
+
+
+def test_set() -> None:
+
+    ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
+
+    ksql = """\
+SET 'auto.offset.reset' = 'earliest';
+"""
+    tree = ksql_parser.parse(ksql)
+    transformer = KsqlTransformer()
+    statements = transformer.transform(tree)
+    assert len(statements) == 1
+    statement = statements[0]
+    assert str(statement) == ksql.strip()
+
+
+def test_unset() -> None:
+
+    ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
+
+    ksql = """\
+UNSET 'auto.offset.reset';
+"""
+    tree = ksql_parser.parse(ksql)
+    transformer = KsqlTransformer()
+    statements = transformer.transform(tree)
+    assert len(statements) == 1
+    statement = statements[0]
+    assert str(statement) == ksql.strip()
+
+
+def test_print() -> None:
+
+    ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
+
+    ksql = """\
+PRINT TOPIC INTERVAL 5 Limit 100;
+"""
+    tree = ksql_parser.parse(ksql)
+    transformer = KsqlTransformer()
+    statements = transformer.transform(tree)
+    assert len(statements) == 1
+    statement = statements[0]
+    assert str(statement) == ksql.strip()
 
 
 def test_create_stream() -> None:
