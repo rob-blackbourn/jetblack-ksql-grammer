@@ -8,7 +8,9 @@ from .models import (
     DropConnectorStatement,
     DropStreamStatement,
     DropTableStatement,
-    Fragment
+    Fragment,
+    SetProperty,
+    UnsetProperty,
 )
 
 
@@ -56,7 +58,8 @@ class KsqlTransformer(KsqlFragmentTransformer):
 
     def alter_system(self, tokens: list[Token]) -> AlterSystem:
         alter, system, name, equals, value = tokens
-        assert alter.type == "ALTER"
+
+        assert alter.type == "SET"
         assert system.type == "SYSTEM"
         assert name.type == "STRING"
         assert equals.type == "EQ"
@@ -64,11 +67,21 @@ class KsqlTransformer(KsqlFragmentTransformer):
 
         return AlterSystem(name.value[1:-1], value.value[1:-1])
 
-    def set_property(self, value: Any) -> Any:
-        return value
+    def set_property(self, tokens: list[Token]) -> SetProperty:
+        set, name, equals, value = tokens
+        assert set.type == "SET"
+        assert name.type == "STRING"
+        assert equals.type == "EQ"
+        assert value.type == "STRING"
 
-    def unset_property(self, value: Any) -> Any:
-        return value
+        return SetProperty(name.value[1:-1], value.value[1:-1])
+
+    def unset_property(self, tokens: list[Token]) -> UnsetProperty:
+        unset, name = tokens
+        assert unset.type == "UNSET"
+        assert name.type == "STRING"
+
+        return UnsetProperty(name.value[1:-1])
 
     def drop_connector_statement(self, value: list[Token | str]) -> DropConnectorStatement:
         item, *value = value

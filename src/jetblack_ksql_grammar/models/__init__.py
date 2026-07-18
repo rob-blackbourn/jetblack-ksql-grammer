@@ -4,6 +4,8 @@ from .drop_connector import DropConnectorStatement
 from .drop_stream import DropStreamStatement
 from .drop_table import DropTableStatement
 from .fragments import Fragment
+from .set_property import SetProperty
+from .unset_property import UnsetProperty
 
 __all__ = [
     'AlterSystem',
@@ -12,4 +14,6 @@ __all__ = [
     'DropStreamStatement',
     'DropTableStatement',
     'Fragment',
+    'SetProperty',
+    'UnsetProperty',
 ]
