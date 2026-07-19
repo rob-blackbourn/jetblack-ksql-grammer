@@ -36,7 +36,7 @@ property_statement : SET STRING EQ STRING                    -> set_property
                    | ALTER SYSTEM STRING EQ STRING           -> alter_system
                    | UNSET STRING                            -> unset_property
 
-print : PRINT resource_name from_beginning? interval_clause? limit_clause?
+print : PRINT identifier from_beginning? interval_clause? limit_clause?
 
 from_beginning: FROM BEGINNING
 
