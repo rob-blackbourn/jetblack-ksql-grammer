@@ -1,4 +1,6 @@
-from typing import Literal
+from typing import Any, Literal, Self
+
+from lark import Token
 
 
 type IntervalType = Literal['INTERVAL', 'SAMPLE']
@@ -13,6 +15,21 @@ class IntervalClause:
     ) -> None:
         self.interval_type = interval_type
         self.interval = interval
+
+    @classmethod
+    def transform(cls, inputs: list[Any]) -> Self:
+        interval_type, interval = inputs
+
+        assert isinstance(interval_type, Token)
+        assert interval_type.type == "INTERVAL"
+
+        assert isinstance(interval, Token)
+        assert interval.type == "INT_VALUE"
+
+        return cls(
+            interval_type.value,
+            int(interval.value)
+        )
 
     def __str__(self) -> str:
         return f"{self.interval_type} {self.interval}"

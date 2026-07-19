@@ -116,22 +116,11 @@ class KsqlTransformer(KsqlFragmentTransformer):
     def identifier(self, tokens: list[Token]) -> str:
         return tokens[0].value
 
-    def interval_clause(self, value: list[Token]) -> IntervalClause:
-        interval_type, interval = value
-        assert interval_type.type == "INTERVAL"
-        assert interval.type == "INT_VALUE"
-        return IntervalClause(
-            interval_type.value,
-            int(interval.value)
-        )
+    def interval_clause(self, value: list[Any]) -> IntervalClause:
+        return IntervalClause.transform(value)
 
-    def limit_clause(self, value: list[Token]) -> LimitClause:
-        limit, count = value
-        assert limit.type == "LIMIT"
-        assert count.type == "INT_VALUE"
-        return LimitClause(
-            int(count.value)
-        )
+    def limit_clause(self, value: list[Any]) -> LimitClause:
+        return LimitClause.transform(value)
 
     def print(self, tokens: list[Token | str | IntervalClause | LimitClause]) -> Print:
 
