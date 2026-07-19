@@ -61,7 +61,7 @@ def test_print() -> None:
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
 
     ksql = """\
-PRINT TOPIC INTERVAL 5 Limit 100;
+PRINT TOPIC INTERVAL 5 LIMIT 100;
 """
     tree = ksql_parser.parse(ksql)
     transformer = KsqlTransformer()

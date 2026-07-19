@@ -1,4 +1,5 @@
 from .interval_clause import IntervalClause
+from .limit_clause import LimitClause
 from .statement import Statement
 
 
@@ -9,7 +10,7 @@ class Print(Statement):
             resource_name: str,
             from_beginning: bool,
             interval: IntervalClause | None,
-            limit: int | None
+            limit: LimitClause | None
     ) -> None:
         self.resource_name = resource_name
         self.from_beginning = from_beginning
@@ -23,7 +24,7 @@ class Print(Statement):
         if self.interval:
             stmt += f" {self.interval}"
         if self.limit is not None:
-            stmt += f" LIMIT {self.limit}"
+            stmt += f" {self.limit}"
         return f"{stmt};"
 
     def __repr__(self) -> str:

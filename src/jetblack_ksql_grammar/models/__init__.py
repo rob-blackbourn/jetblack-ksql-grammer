@@ -5,6 +5,7 @@ from .drop_stream import DropStreamStatement
 from .drop_table import DropTableStatement
 from .fragments import Fragment
 from .interval_clause import IntervalClause
+from .limit_clause import LimitClause
 from .print import Print
 from .set_property import SetProperty
 from .unset_property import UnsetProperty
@@ -17,6 +18,7 @@ __all__ = [
     'DropTableStatement',
     'Fragment',
     'IntervalClause',
+    'LimitClause',
     'Print',
     'SetProperty',
     'UnsetProperty',

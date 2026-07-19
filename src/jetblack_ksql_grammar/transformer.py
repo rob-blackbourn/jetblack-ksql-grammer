@@ -10,15 +10,12 @@ from .models import (
     DropTableStatement,
     Fragment,
     IntervalClause,
+    LimitClause,
     Print,
     SetProperty,
     UnsetProperty,
 )
 from .utils import as_int_or_float
-
-
-def _is_topic_type(value: Any, name: str) -> bool:
-    return isinstance(value, Token) and value.type == name
 
 
 def _is_fragment_type(value: Any, fragment: Fragment) -> bool:
@@ -50,19 +47,10 @@ class KsqlFragmentTransformer(Transformer):
 
 class KsqlTransformer(KsqlFragmentTransformer):
 
-    def statements(self, value):
-        return value
-
-    def command_statement(self, value):
-        return value[0]
-
-    def create_stream_statement(self, value) -> CreateStreamStatement:
-        return CreateStreamStatement()
-
     def alter_system(self, tokens: list[Token]) -> AlterSystem:
         alter, system, name, equals, value = tokens
 
-        assert alter.type == "SET"
+        assert alter.type == "ALTER"
         assert system.type == "SYSTEM"
         assert name.type == "STRING"
         assert equals.type == "EQ"
@@ -70,36 +58,11 @@ class KsqlTransformer(KsqlFragmentTransformer):
 
         return AlterSystem(name.value[1:-1], value.value[1:-1])
 
-    def set_property(self, tokens: list[Token]) -> SetProperty:
-        set, name, equals, value = tokens
-        assert set.type == "SET"
-        assert name.type == "STRING"
-        assert equals.type == "EQ"
-        assert value.type == "STRING"
+    def command_statement(self, value):
+        return value[0]
 
-        return SetProperty(name.value[1:-1], value.value[1:-1])
-
-    def unset_property(self, tokens: list[Token]) -> UnsetProperty:
-        unset, name = tokens
-        assert unset.type == "UNSET"
-        assert name.type == "STRING"
-
-        return UnsetProperty(name.value[1:-1])
-
-    def print(self, tokens: list[Token | str | IntervalClause]) -> Print:
-        keyword, identifier, *rest = tokens
-        assert isinstance(keyword, Token) and keyword.type == "PRINT"
-        assert isinstance(identifier, str)
-        if rest and isinstance(rest[0], IntervalClause):
-            interval: IntervalClause | None = rest[0]
-            rest = rest[1:]
-        else:
-            interval = None
-        if rest and isinstance(rest[0], Token) and rest[0].type == "LIMIT":
-            limit: int | None = int(rest[0].value)
-        else:
-            limit = None
-        return Print(identifier, False, interval, limit)
+    def create_stream_statement(self, value) -> CreateStreamStatement:
+        return CreateStreamStatement()
 
     def drop_connector_statement(self, value: list[Token | str]) -> DropConnectorStatement:
         item, *value = value
@@ -150,6 +113,9 @@ class KsqlTransformer(KsqlFragmentTransformer):
 
         return DropTableStatement(if_exists, source_name, delete_topic)
 
+    def identifier(self, tokens: list[Token]) -> str:
+        return tokens[0].value
+
     def interval_clause(self, value: list[Token]) -> IntervalClause:
         interval_type, interval = value
         assert interval_type.type == "INTERVAL"
@@ -159,11 +125,59 @@ class KsqlTransformer(KsqlFragmentTransformer):
             int(interval.value)
         )
 
-    def source_name(self, value: list[str]) -> str:
-        return value[0]
+    def limit_clause(self, value: list[Token]) -> LimitClause:
+        limit, count = value
+        assert limit.type == "LIMIT"
+        assert count.type == "INT_VALUE"
+        return LimitClause(
+            int(count.value)
+        )
 
-    def identifier(self, tokens: list[Token]) -> str:
-        return tokens[0].value
+    def print(self, tokens: list[Token | str | IntervalClause | LimitClause]) -> Print:
+
+        keyword, identifier, *rest = tokens
+
+        assert isinstance(keyword, Token) and keyword.type == "PRINT"
+        assert isinstance(identifier, str)
+
+        if rest and isinstance(rest[0], IntervalClause):
+            interval: IntervalClause | None = rest[0]
+            rest = rest[1:]
+        else:
+            interval = None
+
+        if rest and isinstance(rest[0], LimitClause):
+            limit: LimitClause | None = rest[0]
+            rest = rest[1:]
+        else:
+            limit = None
+
+        return Print(identifier, False, interval, limit)
+
+    def query_statement(self, value):
+        return value[0]
 
     def resource_name(self, tokens: list[str]) -> str:
         return tokens[0]
+
+    def set_property(self, tokens: list[Token]) -> SetProperty:
+        set, name, equals, value = tokens
+        assert set.type == "SET"
+        assert name.type == "STRING"
+        assert equals.type == "EQ"
+        assert value.type == "STRING"
+
+        return SetProperty(name.value[1:-1], value.value[1:-1])
+
+    def source_name(self, value: list[str]) -> str:
+        return value[0]
+
+    def statements(self, value):
+        return value
+
+    def unset_property(self, tokens: list[Token]) -> UnsetProperty:
+        unset, name = tokens
+        assert unset.type == "UNSET"
+        assert name.type == "STRING"
+
+        return UnsetProperty(name.value[1:-1])

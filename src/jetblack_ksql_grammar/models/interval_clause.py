@@ -9,13 +9,16 @@ class IntervalClause:
     def __init__(
             self,
             interval_type: IntervalType,
-            interval: int | float
+            interval: int
     ) -> None:
         self.interval_type = interval_type
         self.interval = interval
 
     def __str__(self) -> str:
         return f"{self.interval_type} {self.interval}"
+
+    def __repr__(self) -> str:
+        return f"IntervalClause({self.interval_type=},{self.interval=})"
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, IntervalClause):
