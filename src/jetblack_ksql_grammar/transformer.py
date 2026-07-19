@@ -44,17 +44,11 @@ class KsqlTransformer(Transformer):
     def query_statement(self, value):
         return value[0]
 
-    def resource_name(self, tokens: list[str]) -> str:
+    def resource_name(self, tokens: list[str | Identifier]) -> str | Identifier:
         return tokens[0]
 
     def set_property(self, tokens: list[Token]) -> SetProperty:
-        set, name, equals, value = tokens
-        assert set.type == "SET"
-        assert name.type == "STRING"
-        assert equals.type == "EQ"
-        assert value.type == "STRING"
-
-        return SetProperty(name.value[1:-1], value.value[1:-1])
+        return SetProperty.transform(tokens)
 
     def source_name(self, value: list[str]) -> str:
         return value[0]

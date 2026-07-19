@@ -24,6 +24,9 @@ class Identifier:
     def __str__(self) -> str:
         return self.name
 
+    def __repr__(self) -> str:
+        return f"Identifier(name={self.name!r})"
+
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Identifier):
             return NotImplemented
