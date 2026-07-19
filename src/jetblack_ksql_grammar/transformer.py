@@ -4,6 +4,7 @@ from lark import Transformer, Token
 
 from .models import (
     AlterSystem,
+    Identifier,
     IntervalClause,
     LimitClause,
     Print,
@@ -28,8 +29,8 @@ class KsqlTransformer(Transformer):
     def command_statement(self, value):
         return value[0]
 
-    def identifier(self, tokens: list[Token]) -> str:
-        return tokens[0].value
+    def identifier(self, tokens: list[Token]) -> Identifier:
+        return Identifier.transform(tokens)
 
     def interval_clause(self, value: list[Any]) -> IntervalClause:
         return IntervalClause.transform(value)
@@ -37,26 +38,8 @@ class KsqlTransformer(Transformer):
     def limit_clause(self, value: list[Any]) -> LimitClause:
         return LimitClause.transform(value)
 
-    def print(self, tokens: list[Token | str | IntervalClause | LimitClause]) -> Print:
-
-        keyword, identifier, *rest = tokens
-
-        assert isinstance(keyword, Token) and keyword.type == "PRINT"
-        assert isinstance(identifier, str)
-
-        if rest and isinstance(rest[0], IntervalClause):
-            interval: IntervalClause | None = rest[0]
-            rest = rest[1:]
-        else:
-            interval = None
-
-        if rest and isinstance(rest[0], LimitClause):
-            limit: LimitClause | None = rest[0]
-            rest = rest[1:]
-        else:
-            limit = None
-
-        return Print(identifier, False, interval, limit)
+    def print(self, tokens: list[Any]) -> Print:
+        return Print.transform(tokens)
 
     def query_statement(self, value):
         return value[0]

@@ -1,3 +1,8 @@
+from typing import Any, Self
+
+from lark import Token
+
+from .Identifier import Identifier
 from .interval_clause import IntervalClause
 from .limit_clause import LimitClause
 from .statement import Statement
@@ -7,7 +12,7 @@ class Print(Statement):
 
     def __init__(
             self,
-            resource_name: str,
+            resource_name: Identifier,
             from_beginning: bool,
             interval: IntervalClause | None,
             limit: LimitClause | None
@@ -16,6 +21,27 @@ class Print(Statement):
         self.from_beginning = from_beginning
         self.interval = interval
         self.limit = limit
+
+    @classmethod
+    def transform(cls, inputs: list[Any]) -> Self:
+        keyword, identifier, *rest = inputs
+
+        assert isinstance(keyword, Token) and keyword.type == "PRINT"
+        assert isinstance(identifier, Identifier)
+
+        if rest and isinstance(rest[0], IntervalClause):
+            interval: IntervalClause | None = rest[0]
+            rest = rest[1:]
+        else:
+            interval = None
+
+        if rest and isinstance(rest[0], LimitClause):
+            limit: LimitClause | None = rest[0]
+            rest = rest[1:]
+        else:
+            limit = None
+
+        return cls(identifier, False, interval, limit)
 
     def __str__(self) -> str:
         stmt = f"PRINT {self.resource_name}"
@@ -28,7 +54,13 @@ class Print(Statement):
         return f"{stmt};"
 
     def __repr__(self) -> str:
-        return f"Print({self.resource_name=},{self.from_beginning=},{self.interval=},{self.limit=})"
+        return (
+            "Print("
+            f"resource_name={self.resource_name!r},"
+            f"from_beginning={self.from_beginning!r},"
+            f"interval={self.interval!r},"
+            f"limit={self.limit!r})"
+        )
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Print):
