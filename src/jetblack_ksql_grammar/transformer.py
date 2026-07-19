@@ -4,48 +4,15 @@ from lark import Transformer, Token
 
 from .models import (
     AlterSystem,
-    CreateStreamStatement,
-    DropConnectorStatement,
-    DropStreamStatement,
-    DropTableStatement,
-    Fragment,
     IntervalClause,
     LimitClause,
     Print,
     SetProperty,
     UnsetProperty,
 )
-from .utils import as_int_or_float
 
 
-def _is_fragment_type(value: Any, fragment: Fragment) -> bool:
-    return isinstance(value, Fragment) and value == fragment
-
-
-class KsqlFragmentTransformer(Transformer):
-
-    _METHOD_NAMES = (
-        "delete_topic",
-        "drop_connector",
-        "drop_stream",
-        "drop_table",
-        "if_exists",
-        "if_not_exists",
-        "or_replace",
-    )
-
-    def __init__(self, visit_tokens=True):
-        super().__init__(visit_tokens)
-        # All the methods do the same thing, so generate them.
-        for method_name in self._METHOD_NAMES:
-            setattr(self, method_name, self._to_fragment)
-
-    def _to_fragment(self, tokens: list[Token]) -> Fragment:
-        name = " ".join(token.type for token in tokens)
-        return Fragment(name)
-
-
-class KsqlTransformer(KsqlFragmentTransformer):
+class KsqlTransformer(Transformer):
 
     def alter_system(self, tokens: list[Token]) -> AlterSystem:
         alter, system, name, equals, value = tokens
@@ -60,58 +27,6 @@ class KsqlTransformer(KsqlFragmentTransformer):
 
     def command_statement(self, value):
         return value[0]
-
-    def create_stream_statement(self, value) -> CreateStreamStatement:
-        return CreateStreamStatement()
-
-    def drop_connector_statement(self, value: list[Token | str]) -> DropConnectorStatement:
-        item, *value = value
-        assert _is_fragment_type(item, Fragment.DROP_CONNECTOR)
-
-        item, *value = value
-        if_exists = _is_fragment_type(item, Fragment.IF_EXISTS)
-        if not if_exists:
-            identifier = item
-        else:
-            identifier, *value = value
-
-        return DropConnectorStatement(if_exists, identifier)
-
-    def drop_stream_statement(self, value: list[Token | str]) -> DropStreamStatement:
-        item, *value = value
-        assert _is_fragment_type(item, Fragment.DROP_STREAM)
-
-        item, *value = value
-        if_exists = _is_fragment_type(item, Fragment.IF_EXISTS)
-        if not if_exists:
-            source_name = item
-        else:
-            source_name, *value = value
-
-        delete_topic = (
-            len(value) == 1 and
-            _is_fragment_type(value[0], Fragment.DELETE_TOPIC)
-        )
-
-        return DropStreamStatement(if_exists, source_name, delete_topic)
-
-    def drop_table_statement(self, value: list[Token | str]) -> DropTableStatement:
-        item, *value = value
-        assert _is_fragment_type(item, Fragment.DROP_TABLE)
-
-        item, *value = value
-        if_exists = _is_fragment_type(item, Fragment.IF_EXISTS)
-        if not if_exists:
-            source_name = item
-        else:
-            source_name, *value = value
-
-        delete_topic = (
-            len(value) == 1 and
-            _is_fragment_type(value[0], Fragment.DELETE_TOPIC)
-        )
-
-        return DropTableStatement(if_exists, source_name, delete_topic)
 
     def identifier(self, tokens: list[Token]) -> str:
         return tokens[0].value

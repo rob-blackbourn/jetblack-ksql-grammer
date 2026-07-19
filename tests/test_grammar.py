@@ -5,9 +5,6 @@ from lark import Lark
 from jetblack_ksql_grammar import (
     KSQL_GRAMMAR,
     KsqlTransformer,
-    DropConnectorStatement,
-    DropStreamStatement,
-    DropTableStatement,
 )
 
 
@@ -399,15 +396,7 @@ DROP STREAM IF EXISTS STREAM1;
 DROP TABLE IF EXISTS TABLE1;
 """
 
-    tree = ksql_parser.parse(ksql)
-    transformer = KsqlTransformer()
-    statements = transformer.transform(tree)
-    assert len(statements) == 5
-    assert statements[0] == DropStreamStatement(False, "STREAM1", False)
-    assert statements[1] == DropTableStatement(False, "TABLE1", False)
-    assert statements[2] == DropConnectorStatement(False, "CONNECTOR1")
-    assert statements[3] == DropStreamStatement(True, "STREAM1", False)
-    assert statements[4] == DropTableStatement(True, "TABLE1", False)
+    ksql_parser.parse(ksql)
 
 
 def test_insert_into() -> None:
