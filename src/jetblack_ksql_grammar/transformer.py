@@ -1,36 +1,41 @@
-from typing import Any
+from typing import Any, Sequence
 
 from lark import Transformer, Token
 
 from .models import (
+    AliasedRelation,
     AlterSystem,
+    FromClause,
     Identifier,
     IntervalClause,
     LimitClause,
     Print,
+    Query,
+    RelationDefault,
+    SelectAll,
+    SelectClause,
     SetProperty,
     UnsetProperty,
+    transform_single_value
 )
 
 
 class KsqlTransformer(Transformer):
 
-    def alter_system(self, tokens: list[Token]) -> AlterSystem:
-        alter, system, name, equals, value = tokens
+    def aliased_relation(self, items: Sequence[Any]) -> Any:
+        return AliasedRelation.transform(items)
 
-        assert alter.type == "ALTER"
-        assert system.type == "SYSTEM"
-        assert name.type == "STRING"
-        assert equals.type == "EQ"
-        assert value.type == "STRING"
+    def alter_system(self, items: Sequence[Any]) -> AlterSystem:
+        return AlterSystem.transform(items)
 
-        return AlterSystem(name.value[1:-1], value.value[1:-1])
+    def command_statement(self, items: Sequence[Any]):
+        return items[0]
 
-    def command_statement(self, value):
-        return value[0]
+    def from_clause(self, items: Sequence[Any]) -> FromClause:
+        return FromClause.transform(items)
 
-    def identifier(self, tokens: list[Token]) -> Identifier:
-        return Identifier.transform(tokens)
+    def identifier(self, items: Sequence[Any]) -> Identifier:
+        return Identifier.transform(items)
 
     def interval_clause(self, value: list[Any]) -> IntervalClause:
         return IntervalClause.transform(value)
@@ -41,17 +46,41 @@ class KsqlTransformer(Transformer):
     def print(self, tokens: list[Any]) -> Print:
         return Print.transform(tokens)
 
-    def query_statement(self, value):
+    def query(self, items: Sequence[Any]) -> Query:
+        return Query.transform(items)
+
+    def query_statement(self, value: list[Any]) -> Any:
         return value[0]
 
-    def resource_name(self, tokens: list[str | Identifier]) -> str | Identifier:
-        return tokens[0]
+    def relation_default(self, items: Sequence[Any]) -> RelationDefault:
+        return RelationDefault.transform(items)
+
+    def relation_primary(self, inputs: Sequence[Any]) -> Identifier:
+        return transform_single_value(Identifier, inputs)
+
+    def resource_name(self, inputs: Sequence[Any]) -> str | Identifier:
+        return transform_single_value(Identifier, inputs)
+
+    def select_single(self, value: list[Any]) -> Any:
+        return value[0]
+
+    def select_struct_all(self, value: list[Any]) -> Any:
+        return value[0]
+
+    def select_table_all(self, value: list[Any]) -> Any:
+        return value[0]
+
+    def select_all(self, value: list[Any]) -> SelectAll:
+        return SelectAll.transform(value)
+
+    def select_clause(self, items: Sequence[Any]) -> SelectClause:
+        return SelectClause.transform(items)
 
     def set_property(self, tokens: list[Token]) -> SetProperty:
         return SetProperty.transform(tokens)
 
-    def source_name(self, value: list[str]) -> str:
-        return value[0]
+    def source_name(self, inputs: Sequence[Any]) -> Identifier:
+        return transform_single_value(Identifier, inputs)
 
     def statements(self, value):
         return value

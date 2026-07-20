@@ -22,8 +22,8 @@ command_statement : show_statement
                   | alter_statement
                   | debug_statement
 
-assert_statement : ASSERT VALUES source_name columns? VALUES values                     # assert_values
-                 | ASSERT NULL VALUES source_name columns? KEY values                   # assert_tombstone
+assert_statement : ASSERT VALUES source_name columns? VALUES bracketed_values                     # assert_values
+                 | ASSERT NULL VALUES source_name columns? KEY bracketed_values                   # assert_tombstone
                  | ASSERT STREAM source_name table_elements? with_table_properties?   # assert_stream
                  | ASSERT TABLE source_name table_elements? with_table_properties?    # assert_table
 
@@ -98,11 +98,27 @@ delete_topic: DELETE TOPIC
 alter_statement : ALTER (STREAM | TABLE) source_name alter_option ("," alter_option)*                                           # alter_source
 
 insert_statement : INSERT INTO source_name with_table_properties? query  -> insert_into
-                 | INSERT INTO source_name (columns)? VALUES values        -> insert_values
+                 | INSERT INTO source_name (columns)? VALUES bracketed_values        -> insert_values
 
 with_table_properties : WITH table_properties
 
-query : SELECT select_item ("," select_item)* FROM relation (WINDOW  window_expression)? (WHERE boolean_expression)? (GROUP BY group_by)? (PARTITION BY partition_by)? (HAVING boolean_expression)? (EMIT result_materialization)? limit_clause?
+query : select_clause from_clause window_clause? where_clause? group_by_clause? partition_by_clause? having_clause? emit_clause? limit_clause?
+
+select_clause : SELECT select_item ("," select_item)*
+
+from_clause : FROM relation
+
+window_clause : WINDOW  window_expression
+
+where_clause : WHERE boolean_expression
+
+group_by_clause : GROUP BY maybe_bracketed_values
+
+partition_by_clause : PARTITION BY maybe_bracketed_values
+
+having_clause : HAVING boolean_expression
+
+emit_clause : EMIT result_materialization
 
 result_materialization : CHANGES
                        | FINAL
@@ -150,21 +166,18 @@ window_unit  : DAY
              | SECONDS
              | MILLISECONDS
 
-group_by     : value_expression ("," value_expression)*
-             | "(" (value_expression ("," value_expression)*)? ")"
+values : value_expression ("," value_expression)*
+bracketed_values : "(" values? ")"
+maybe_bracketed_values : values | bracketed_values
 
-partition_by : value_expression ("," value_expression)*
-             | "(" (value_expression ("," value_expression)*)? ")"
 
-values       : "(" (value_expression ("," value_expression)*)? ")"
+select_item  : expression (AS? identifier)?                   -> select_single
+             | primary_expression STRUCT_FIELD_REF ASTERISK   -> select_struct_all
+             | identifier "." ASTERISK                        -> select_table_all
+             | ASTERISK                                       -> select_all
 
-select_item  : expression (AS? identifier)?                   # select_single
-             | primary_expression STRUCT_FIELD_REF ASTERISK   # select_struct_all
-             | identifier "." ASTERISK                        # select_all
-             | ASTERISK                                       # select_all
-
-relation : aliased_relation joined_source+  # join_relation
-         | aliased_relation                 # relation_default
+relation : aliased_relation joined_source+  -> join_relation
+         | aliased_relation                 -> relation_default
 
 joined_source : join_type JOIN aliased_relation join_window? join_criteria
 
@@ -219,7 +232,7 @@ primary_expression : literal                                                    
                    | ARRAY "[" (expression ("," expression)*)? "]"                                           # array_constructor
                    | MAP "(" (expression ASSIGN expression ("," expression ASSIGN expression)*)? ")"         # map_constructor
                    | STRUCT "(" (identifier ASSIGN expression ("," identifier ASSIGN expression)*)? ")"      # struct_constructor
-                   | identifier "(" ASTERISK ")"                              		                         # function_call
+                   | identifier "(" ASTERISK ")"                              		                     # function_call_all
                    | identifier "(" (function_argument ("," function_argument)* ("," lambda_function)*)? ")" # function_call
                    | primary_expression "[" value_expression "]"                                             # subscript
                    | identifier                                                                              # column_reference

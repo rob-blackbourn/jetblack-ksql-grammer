@@ -68,6 +68,21 @@ PRINT `topic` INTERVAL 5 LIMIT 100;
     assert str(statement) == ksql.strip()
 
 
+def test_simple_pull_select_all() -> None:
+
+    ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
+
+    ksql = """\
+SELECT * FROM users;
+"""
+    tree = ksql_parser.parse(ksql)
+    transformer = KsqlTransformer()
+    statements = transformer.transform(tree)
+    assert len(statements) == 1
+    statement = statements[0]
+    assert str(statement) == ksql.strip()
+
+
 def test_create_stream() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')

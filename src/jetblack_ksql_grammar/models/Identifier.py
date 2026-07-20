@@ -1,4 +1,4 @@
-from typing import Any, Self
+from typing import Any, Self, Sequence
 
 from lark import Token
 
@@ -10,7 +10,7 @@ class Identifier:
         self.is_case_insensitive = is_case_insensitive
 
     @classmethod
-    def transform(cls, inputs: list[Any]) -> Self:
+    def transform(cls, inputs: Sequence[Any]) -> Self:
         identifier, *rest = inputs
 
         assert isinstance(identifier, Token)
