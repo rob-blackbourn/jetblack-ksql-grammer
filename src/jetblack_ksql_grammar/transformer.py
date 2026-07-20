@@ -11,6 +11,7 @@ from .models import (
     LimitClause,
     Print,
     Query,
+    QueryStatement,
     RelationDefault,
     SelectAll,
     SelectClause,
@@ -49,8 +50,8 @@ class KsqlTransformer(Transformer):
     def query(self, items: Sequence[Any]) -> Query:
         return Query.transform(items)
 
-    def query_statement(self, value: list[Any]) -> Any:
-        return value[0]
+    def query_statement(self, items: Sequence[Any]) -> QueryStatement:
+        return transform_single_value(QueryStatement, items)
 
     def relation_default(self, items: Sequence[Any]) -> RelationDefault:
         return RelationDefault.transform(items)

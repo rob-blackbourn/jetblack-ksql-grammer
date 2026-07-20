@@ -5,10 +5,10 @@ from lark import Token
 from .Identifier import Identifier
 from .interval_clause import IntervalClause
 from .limit_clause import LimitClause
-from .statement import Statement
+from .query_statement import QueryStatement
 
 
-class Print(Statement):
+class Print(QueryStatement):
 
     def __init__(
             self,

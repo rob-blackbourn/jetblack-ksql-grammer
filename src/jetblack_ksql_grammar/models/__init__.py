@@ -15,6 +15,7 @@ from .limit_clause import LimitClause
 from .partition_by_clause import PartitionByClause
 from .print import Print
 from .query import Query
+from .query_statement import QueryStatement
 from .relation import Relation
 from .relation_default import RelationDefault
 from .select_all import SelectAll
@@ -47,6 +48,7 @@ __all__ = [
     'PartitionByClause',
     'Print',
     'Query',
+    'QueryStatement',
     'Relation',
     'RelationDefault',
     'SelectAll',

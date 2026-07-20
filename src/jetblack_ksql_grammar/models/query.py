@@ -6,13 +6,14 @@ from .group_by_clause import GroupByClause
 from .having_clause import HavingClause
 from .limit_clause import LimitClause
 from .partition_by_clause import PartitionByClause
+from .query_statement import QueryStatement
 from .select_clause import SelectClause
 from .utils import index_of
 from .where_clause import WhereClause
 from .window_clause import WindowClause
 
 
-class Query:
+class Query(QueryStatement):
 
     def __init__(
             self,
