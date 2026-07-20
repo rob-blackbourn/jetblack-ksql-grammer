@@ -1,8 +1,9 @@
-from typing import Any, Self
+from typing import Any, Self, Sequence
 
 from lark import Token
 
 from .statement import Statement
+from .utils import classname, is_token_of_type
 
 
 class SetProperty(Statement):
@@ -12,17 +13,13 @@ class SetProperty(Statement):
         self.value = value
 
     @classmethod
-    def transform(cls, inputs: list[Any]) -> Self:
-        set_token, config_name_token, equals_token, value_token = inputs
+    def transform(cls, items: Sequence[Any]) -> Self:
+        set_token, config_name_token, equals_token, value_token = items
 
-        assert isinstance(set_token, Token)
-        assert set_token.type == "SET"
-        assert isinstance(config_name_token, Token)
-        assert config_name_token.type == "STRING"
-        assert isinstance(equals_token, Token)
-        assert equals_token.type == "EQ"
-        assert isinstance(value_token, Token)
-        assert value_token.type == "STRING"
+        assert is_token_of_type(set_token, "SET")
+        assert is_token_of_type(config_name_token, "STRING")
+        assert is_token_of_type(equals_token, "EQ")
+        assert is_token_of_type(value_token, "STRING")
 
         return cls(
             config_name_token.value[1:-1],
@@ -33,7 +30,11 @@ class SetProperty(Statement):
         return f"SET '{self.config_name}' = '{self.value}';"
 
     def __repr__(self) -> str:
-        return f"SetProperty({self.config_name=},{self.value=})"
+        return (
+            f"{classname(self)}("
+            f"config_name={self.config_name!r},"
+            f"value={self.value!r})"
+        )
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, SetProperty):

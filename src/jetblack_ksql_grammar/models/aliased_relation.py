@@ -1,7 +1,7 @@
 from typing import Any, Self, Sequence
 
 from .identifier import Identifier
-from .utils import is_token_of_type
+from .utils import classname, is_token_of_type
 
 
 class AliasedRelation:
@@ -32,7 +32,7 @@ class AliasedRelation:
             else:
                 raise ValueError(f"Invalid alias")
 
-        assert not rest
+        assert not rest, "No further tokens expected"
 
         return cls(relation, alias)
 
@@ -44,7 +44,7 @@ class AliasedRelation:
 
     def __repr__(self) -> str:
         return (
-            f"{self.__class__.__name__}("
+            f"{classname(self)}("
             f"relation={self.relation!r},"
             f"alias={self.alias!r})"
         )

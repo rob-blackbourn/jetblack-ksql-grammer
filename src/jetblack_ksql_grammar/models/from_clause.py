@@ -1,7 +1,7 @@
 from typing import Any, Self, Sequence
 
 from .relation import Relation
-from .utils import is_token_of_type
+from .utils import classname, is_token_of_type
 
 
 class FromClause:
@@ -18,7 +18,7 @@ class FromClause:
         relation, *rest = rest
         assert isinstance(relation, Relation)
 
-        assert not rest
+        assert not rest, "No further tokens expected"
 
         return cls(relation)
 
@@ -27,7 +27,7 @@ class FromClause:
 
     def __repr__(self):
         return (
-            f"{self.__class__.__name__}("
+            f"{classname(self)}("
             f"relation={self.relation!r})"
         )
 

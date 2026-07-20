@@ -1,9 +1,7 @@
 from typing import Any, Self, Sequence
 
-from lark import Token
-
 from .statement import Statement
-from .utils import is_token_of_type
+from .utils import classname, is_token_of_type
 
 
 class AlterSystem(Statement):
@@ -14,13 +12,15 @@ class AlterSystem(Statement):
 
     @classmethod
     def transform(cls, items: Sequence[Any]) -> Self:
-        alter, system, name, equals, value = items
+        alter, system, name, equals, value, *rest = items
 
         assert is_token_of_type(alter, "ALTER")
         assert is_token_of_type(system, "SYSTEM")
         assert is_token_of_type(name, "STRING")
         assert is_token_of_type(equals, "EQ")
         assert is_token_of_type(value, "STRING")
+
+        assert not rest, "No further tokens available"
 
         return cls(name.value[1:-1], value.value[1:-1])
 
@@ -29,7 +29,7 @@ class AlterSystem(Statement):
 
     def __repr__(self) -> str:
         return (
-            f"{self.__class__.__name__}("
+            f"{classname(self)}("
             f"config_name={self.config_name!r},"
             f"value={self.value!r})"
         )

@@ -1,11 +1,10 @@
-from typing import Any, Self
-
-from lark import Token
+from typing import Any, Self, Sequence
 
 from .identifier import Identifier
 from .interval_clause import IntervalClause
 from .limit_clause import LimitClause
 from .query_statement import QueryStatement
+from .utils import classname, is_token_of_type
 
 
 class Print(QueryStatement):
@@ -23,25 +22,29 @@ class Print(QueryStatement):
         self.limit = limit
 
     @classmethod
-    def transform(cls, inputs: list[Any]) -> Self:
+    def transform(cls, inputs: Sequence[Any]) -> Self:
         keyword, identifier, *rest = inputs
 
-        assert isinstance(keyword, Token) and keyword.type == "PRINT"
+        assert is_token_of_type(keyword,  "PRINT")
         assert isinstance(identifier, Identifier)
 
+        from_beginning = False
+        interval: IntervalClause | None = None
+        if rest and is_token_of_type(rest[0], 'FROM'):
+            _, beginning, *rest = rest
+            assert is_token_of_type(beginning, 'BEGINNING')
+            from_beginning = True
+
         if rest and isinstance(rest[0], IntervalClause):
-            interval: IntervalClause | None = rest[0]
-            rest = rest[1:]
-        else:
-            interval = None
+            interval, *rest = rest
 
+        limit: LimitClause | None = None
         if rest and isinstance(rest[0], LimitClause):
-            limit: LimitClause | None = rest[0]
-            rest = rest[1:]
-        else:
-            limit = None
+            limit, *rest = rest
 
-        return cls(identifier, False, interval, limit)
+        assert not rest, "No further items expected"
+
+        return cls(identifier, from_beginning, interval, limit)
 
     def __str__(self) -> str:
         stmt = f"PRINT {self.resource_name}"

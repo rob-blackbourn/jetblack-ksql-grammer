@@ -36,9 +36,7 @@ property_statement : SET STRING EQ STRING                    -> set_property
                    | ALTER SYSTEM STRING EQ STRING           -> alter_system
                    | UNSET STRING                            -> unset_property
 
-print : PRINT identifier from_beginning? interval_clause? limit_clause?
-
-from_beginning: FROM BEGINNING
+print : PRINT identifier (FROM BEGINNING)? interval_clause? limit_clause?
 
 debug_statement : EXPLAIN  (statement | identifier)                                             # explain
                 | ASSERT (NOT EXISTS)? TOPIC resource_name (WITH table_properties)? timeout?    # assert_topic
@@ -118,10 +116,7 @@ partition_by_clause : PARTITION BY maybe_bracketed_values
 
 having_clause : HAVING boolean_expression
 
-emit_clause : EMIT result_materialization
-
-result_materialization : CHANGES
-                       | FINAL
+emit_clause : EMIT (CHANGES | FINAL)
 
 timeout : TIMEOUT number window_unit
 

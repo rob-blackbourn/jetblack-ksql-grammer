@@ -1,6 +1,6 @@
 from typing import Any, Self
 
-from lark import Token
+from .utils import classname, is_token_of_type
 
 
 class LimitClause:
@@ -11,22 +11,15 @@ class LimitClause:
     @classmethod
     def transform(cls, inputs: list[Any]) -> Self:
         limit, count = inputs
-
-        assert isinstance(limit, Token)
-        assert limit.type == "LIMIT"
-
-        assert isinstance(count, Token)
-        assert count.type == "INT_VALUE"
-
-        return cls(
-            int(count.value)
-        )
+        assert is_token_of_type(limit, "LIMIT")
+        assert is_token_of_type(count, "INT_VALUE")
+        return cls(int(count.value))
 
     def __str__(self) -> str:
         return f"LIMIT {self.count}"
 
     def __repr__(self) -> str:
-        return f"LimitClause({self.count=})"
+        return f"{classname(self)}({self.count=})"
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, LimitClause):

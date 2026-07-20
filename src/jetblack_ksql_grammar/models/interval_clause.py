@@ -1,6 +1,6 @@
 from typing import Any, Literal, Self
 
-from lark import Token
+from .utils import classname, is_token_of_type
 
 
 type IntervalType = Literal['INTERVAL', 'SAMPLE']
@@ -20,11 +20,8 @@ class IntervalClause:
     def transform(cls, inputs: list[Any]) -> Self:
         interval_type, interval = inputs
 
-        assert isinstance(interval_type, Token)
-        assert interval_type.type == "INTERVAL"
-
-        assert isinstance(interval, Token)
-        assert interval.type == "INT_VALUE"
+        assert is_token_of_type(interval_type, "INTERVAL")
+        assert is_token_of_type(interval, "INT_VALUE")
 
         return cls(
             interval_type.value,
@@ -35,7 +32,11 @@ class IntervalClause:
         return f"{self.interval_type} {self.interval}"
 
     def __repr__(self) -> str:
-        return f"IntervalClause({self.interval_type=},{self.interval=})"
+        return (
+            f"{classname(self)}("
+            f"interval_type={self.interval_type!r},"
+            f"interval={self.interval!r})"
+        )
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, IntervalClause):

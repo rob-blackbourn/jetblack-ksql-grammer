@@ -1,9 +1,7 @@
 from typing import Any, Self, Sequence
 
-from lark import Token
-
 from .select_item import SelectItem
-from .utils import is_token_of_type
+from .utils import classname, is_token_of_type
 
 
 class SelectClause:
@@ -26,7 +24,7 @@ class SelectClause:
         return f"SELECT {items}"
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(select_items={self.select_items!r})"
+        return f"{classname(self)}(select_items={self.select_items!r})"
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, SelectClause):
