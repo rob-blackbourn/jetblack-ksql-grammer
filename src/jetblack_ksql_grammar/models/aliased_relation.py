@@ -1,8 +1,7 @@
 from typing import Any, Self, Sequence
 
-from lark import Token
-
-from .Identifier import Identifier
+from .identifier import Identifier
+from .utils import is_token_of_type
 
 
 class AliasedRelation:
@@ -16,8 +15,8 @@ class AliasedRelation:
         self.alias = alias
 
     @classmethod
-    def transform(cls, inputs: Sequence[Any]) -> Self:
-        relation, *rest = inputs
+    def transform(cls, items: Sequence[Any]) -> Self:
+        relation, *rest = items
 
         assert isinstance(relation, Identifier)
 
@@ -29,8 +28,7 @@ class AliasedRelation:
             elif len(rest) == 2:
                 asterisk, alias, *rest = rest
                 assert isinstance(alias, Identifier)
-                assert isinstance(asterisk, Token)
-                assert asterisk.type == "ASTERISK"
+                assert is_token_of_type(asterisk, 'ASTERISK')
             else:
                 raise ValueError(f"Invalid alias")
 

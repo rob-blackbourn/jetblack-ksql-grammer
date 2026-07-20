@@ -9,7 +9,7 @@ from .fragments import Fragment
 from .from_clause import FromClause
 from .group_by_clause import GroupByClause
 from .having_clause import HavingClause
-from .Identifier import Identifier
+from .identifier import Identifier
 from .interval_clause import IntervalClause
 from .limit_clause import LimitClause
 from .partition_by_clause import PartitionByClause
@@ -42,7 +42,7 @@ __all__ = [
     'FromClause',
     'GroupByClause',
     'HavingClause',
-    'Identifier',
+    'identifier',
     'IntervalClause',
     'LimitClause',
     'PartitionByClause',

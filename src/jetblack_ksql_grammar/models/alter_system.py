@@ -3,6 +3,7 @@ from typing import Any, Self, Sequence
 from lark import Token
 
 from .statement import Statement
+from .utils import is_token_of_type
 
 
 class AlterSystem(Statement):
@@ -12,19 +13,14 @@ class AlterSystem(Statement):
         self.value = value
 
     @classmethod
-    def transform(cls, inputs: Sequence[Any]) -> Self:
-        alter, system, name, equals, value = inputs
+    def transform(cls, items: Sequence[Any]) -> Self:
+        alter, system, name, equals, value = items
 
-        assert isinstance(alter, Token)
-        assert alter.type == "ALTER"
-        assert isinstance(system, Token)
-        assert system.type == "SYSTEM"
-        assert isinstance(name, Token)
-        assert name.type == "STRING"
-        assert isinstance(equals, Token)
-        assert equals.type == "EQ"
-        assert isinstance(value, Token)
-        assert value.type == "STRING"
+        assert is_token_of_type(alter, "ALTER")
+        assert is_token_of_type(system, "SYSTEM")
+        assert is_token_of_type(name, "STRING")
+        assert is_token_of_type(equals, "EQ")
+        assert is_token_of_type(value, "STRING")
 
         return cls(name.value[1:-1], value.value[1:-1])
 
@@ -32,7 +28,11 @@ class AlterSystem(Statement):
         return f"ALTER SYSTEM '{self.config_name}' = '{self.value}';"
 
     def __repr__(self) -> str:
-        return f"AlterSystem({self.config_name=},{self.value=})"
+        return (
+            f"{self.__class__.__name__}("
+            f"config_name={self.config_name!r},"
+            f"value={self.value!r})"
+        )
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, AlterSystem):

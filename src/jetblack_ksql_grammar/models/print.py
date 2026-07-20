@@ -2,7 +2,7 @@ from typing import Any, Self
 
 from lark import Token
 
-from .Identifier import Identifier
+from .identifier import Identifier
 from .interval_clause import IntervalClause
 from .limit_clause import LimitClause
 from .query_statement import QueryStatement
