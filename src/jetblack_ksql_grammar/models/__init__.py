@@ -27,6 +27,7 @@ from .select_item import SelectItem
 from .select_single import SelectSingle
 from .select_struct_all import SelectStructAll
 from .select_table_all import SelectTableAll
+from .session_window_expression import SessionWindowExpression
 from .set_property import SetProperty
 from .tumbling_window_expression import TumblingWindowExpression
 from .unset_property import UnsetProperty
@@ -64,6 +65,7 @@ __all__ = [
     'SelectSingle',
     'SelectStructAll',
     'SelectTableAll',
+    'SessionWindowExpression',
     'SetProperty',
     'TumblingWindowExpression',
     'UnsetProperty',

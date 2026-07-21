@@ -146,9 +146,9 @@ window_expression : (IDENTIFIER)? ( tumbling_window_expression | hopping_window_
 
 tumbling_window_expression : TUMBLING "(" SIZE INT_VALUE window_unit ("," retention_clause)? ("," grace_period_clause)? ")"
 
-hopping_window_expression : HOPPING "(" SIZE number window_unit "," ADVANCE BY number window_unit ("," retention_clause)? ("," grace_period_clause)? ")"
+hopping_window_expression : HOPPING "(" SIZE INT_VALUE window_unit "," ADVANCE BY INT_VALUE window_unit ("," retention_clause)? ("," grace_period_clause)? ")"
 
-session_window_expression : SESSION "(" number window_unit ("," retention_clause)? ("," grace_period_clause)? ")"
+session_window_expression : SESSION "(" INT_VALUE window_unit ("," retention_clause)? ("," grace_period_clause)? ")"
 
 ? window_unit : DAY
               | HOUR

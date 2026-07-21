@@ -18,6 +18,7 @@ from .models import (
     RetentionClause,
     SelectAll,
     SelectClause,
+    SessionWindowExpression,
     SetProperty,
     TumblingWindowExpression,
     UnsetProperty,
@@ -89,6 +90,9 @@ class KsqlTransformer(Transformer):
 
     def select_clause(self, items: Sequence[Any]) -> SelectClause:
         return SelectClause.transform(items)
+
+    def session_window_expression(self, items: Sequence[Any]) -> SessionWindowExpression:
+        return SessionWindowExpression.transform(items)
 
     def set_property(self, tokens: Sequence[Any]) -> SetProperty:
         return SetProperty.transform(tokens)
