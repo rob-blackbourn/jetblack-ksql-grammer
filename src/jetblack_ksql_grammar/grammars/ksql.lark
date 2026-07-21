@@ -138,9 +138,9 @@ interval_clause : (INTERVAL | SAMPLE) INT_VALUE
 
 limit_clause : LIMIT INT_VALUE
 
-retention_clause : RETENTION number window_unit
+retention_clause : RETENTION INT_VALUE window_unit
 
-grace_period_clause : GRACE PERIOD number window_unit
+grace_period_clause : GRACE PERIOD INT_VALUE window_unit
 
 window_expression : (IDENTIFIER)? ( tumbling_window_expression | hopping_window_expression | session_window_expression )
 
@@ -150,16 +150,16 @@ hopping_window_expression : HOPPING "(" SIZE number window_unit "," ADVANCE BY n
 
 session_window_expression : SESSION "(" number window_unit ("," retention_clause)? ("," grace_period_clause)? ")"
 
-window_unit  : DAY
-             | HOUR
-             | MINUTE
-             | SECOND
-             | MILLISECOND
-             | DAYS
-             | HOURS
-             | MINUTES
-             | SECONDS
-             | MILLISECONDS
+? window_unit : DAY
+              | HOUR
+              | MINUTE
+              | SECOND
+              | MILLISECOND
+              | DAYS
+              | HOURS
+              | MINUTES
+              | SECONDS
+              | MILLISECONDS
 
 values : value_expression ("," value_expression)*
 bracketed_values : "(" values? ")"

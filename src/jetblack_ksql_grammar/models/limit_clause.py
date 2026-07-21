@@ -1,4 +1,4 @@
-from typing import Any, Self
+from typing import Any, Self, Sequence
 
 from .utils import classname, is_token_of_type
 
@@ -9,7 +9,7 @@ class LimitClause:
         self.count = count
 
     @classmethod
-    def transform(cls, inputs: list[Any]) -> Self:
+    def transform(cls, inputs: Sequence[Any]) -> Self:
         limit, count = inputs
         assert is_token_of_type(limit, "LIMIT")
         assert is_token_of_type(count, "INT_VALUE")

@@ -18,6 +18,7 @@ from .query import Query
 from .query_statement import QueryStatement
 from .relation import Relation
 from .relation_default import RelationDefault
+from .retention_clause import RetentionClause
 from .select_all import SelectAll
 from .select_clause import SelectClause
 from .select_item import SelectItem
@@ -51,6 +52,7 @@ __all__ = [
     'QueryStatement',
     'Relation',
     'RelationDefault',
+    'RetentionClause',
     'SelectAll',
     'SelectClause',
     'SelectItem',

@@ -1,4 +1,4 @@
-from typing import Any, Self
+from typing import Any, Self, Sequence
 
 from .select_item import SelectItem
 from .utils import classname, is_token_of_type
@@ -7,7 +7,7 @@ from .utils import classname, is_token_of_type
 class SelectAll(SelectItem):
 
     @classmethod
-    def transform(cls, inputs: list[Any]) -> Self:
+    def transform(cls, inputs: Sequence[Any]) -> Self:
         asterisk, *rest = inputs
         assert is_token_of_type(asterisk, "ASTERISK")
         assert not rest, "No further items expected"

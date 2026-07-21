@@ -13,6 +13,7 @@ from .models import (
     Query,
     QueryStatement,
     RelationDefault,
+    RetentionClause,
     SelectAll,
     SelectClause,
     SetProperty,
@@ -38,13 +39,13 @@ class KsqlTransformer(Transformer):
     def identifier(self, items: Sequence[Any]) -> Identifier:
         return Identifier.transform(items)
 
-    def interval_clause(self, value: list[Any]) -> IntervalClause:
+    def interval_clause(self, value: Sequence[Any]) -> IntervalClause:
         return IntervalClause.transform(value)
 
-    def limit_clause(self, value: list[Any]) -> LimitClause:
+    def limit_clause(self, value: Sequence[Any]) -> LimitClause:
         return LimitClause.transform(value)
 
-    def print(self, tokens: list[Any]) -> Print:
+    def print(self, tokens: Sequence[Any]) -> Print:
         return Print.transform(tokens)
 
     def query(self, items: Sequence[Any]) -> Query:
@@ -59,25 +60,28 @@ class KsqlTransformer(Transformer):
     def relation_primary(self, inputs: Sequence[Any]) -> Identifier:
         return transform_single_value(Identifier, inputs)
 
-    def resource_name(self, inputs: Sequence[Any]) -> str | Identifier:
+    def resource_name(self, inputs: Sequence[Any]) -> Identifier:
         return transform_single_value(Identifier, inputs)
 
-    def select_single(self, value: list[Any]) -> Any:
+    def retention_clause(self, items: Sequence[Any]) -> RetentionClause:
+        return RetentionClause.transform(items)
+
+    def select_single(self, value: Sequence[Any]) -> Any:
         return value[0]
 
-    def select_struct_all(self, value: list[Any]) -> Any:
+    def select_struct_all(self, value: Sequence[Any]) -> Any:
         return value[0]
 
-    def select_table_all(self, value: list[Any]) -> Any:
+    def select_table_all(self, value: Sequence[Any]) -> Any:
         return value[0]
 
-    def select_all(self, value: list[Any]) -> SelectAll:
+    def select_all(self, value: Sequence[Any]) -> SelectAll:
         return SelectAll.transform(value)
 
     def select_clause(self, items: Sequence[Any]) -> SelectClause:
         return SelectClause.transform(items)
 
-    def set_property(self, tokens: list[Token]) -> SetProperty:
+    def set_property(self, tokens: Sequence[Any]) -> SetProperty:
         return SetProperty.transform(tokens)
 
     def source_name(self, inputs: Sequence[Any]) -> Identifier:
@@ -86,9 +90,5 @@ class KsqlTransformer(Transformer):
     def statements(self, value):
         return value
 
-    def unset_property(self, tokens: list[Token]) -> UnsetProperty:
-        unset, name = tokens
-        assert unset.type == "UNSET"
-        assert name.type == "STRING"
-
-        return UnsetProperty(name.value[1:-1])
+    def unset_property(self, items: Sequence[Any]) -> UnsetProperty:
+        return UnsetProperty.transform(items)

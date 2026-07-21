@@ -1,4 +1,4 @@
-from typing import Any, Literal, Self
+from typing import Any, Literal, Self, Sequence
 
 from .utils import classname, is_token_of_type
 
@@ -17,7 +17,7 @@ class IntervalClause:
         self.interval = interval
 
     @classmethod
-    def transform(cls, inputs: list[Any]) -> Self:
+    def transform(cls, inputs: Sequence[Any]) -> Self:
         interval_type, interval = inputs
 
         assert is_token_of_type(interval_type, "INTERVAL")
