@@ -27,6 +27,7 @@ from .select_single import SelectSingle
 from .select_struct_all import SelectStructAll
 from .select_table_all import SelectTableAll
 from .set_property import SetProperty
+from .tumbling_window_expression import TumblingWindowExpression
 from .unset_property import UnsetProperty
 from .utils import transform_single_value
 from .where_clause import WhereClause
@@ -62,6 +63,7 @@ __all__ = [
     'SelectStructAll',
     'SelectTableAll',
     'SetProperty',
+    'TumblingWindowExpression',
     'UnsetProperty',
     'WhereClause',
     'WindowClause',

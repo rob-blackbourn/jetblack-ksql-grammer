@@ -18,6 +18,7 @@ from .models import (
     SelectAll,
     SelectClause,
     SetProperty,
+    TumblingWindowExpression,
     UnsetProperty,
     transform_single_value
 )
@@ -93,6 +94,9 @@ class KsqlTransformer(Transformer):
 
     def statements(self, value):
         return value
+
+    def tumbling_window_expression(self, items: Sequence[Any]) -> TumblingWindowExpression:
+        return TumblingWindowExpression.transform(items)
 
     def unset_property(self, items: Sequence[Any]) -> UnsetProperty:
         return UnsetProperty.transform(items)

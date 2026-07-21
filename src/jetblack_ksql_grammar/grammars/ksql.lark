@@ -144,7 +144,7 @@ grace_period_clause : GRACE PERIOD INT_VALUE window_unit
 
 window_expression : (IDENTIFIER)? ( tumbling_window_expression | hopping_window_expression | session_window_expression )
 
-tumbling_window_expression : TUMBLING "(" SIZE number window_unit ("," retention_clause)? ("," grace_period_clause)? ")"
+tumbling_window_expression : TUMBLING "(" SIZE INT_VALUE window_unit ("," retention_clause)? ("," grace_period_clause)? ")"
 
 hopping_window_expression : HOPPING "(" SIZE number window_unit "," ADVANCE BY number window_unit ("," retention_clause)? ("," grace_period_clause)? ")"
 
