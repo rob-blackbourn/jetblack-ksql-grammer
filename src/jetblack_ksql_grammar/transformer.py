@@ -6,6 +6,7 @@ from .models import (
     AliasedRelation,
     AlterSystem,
     FromClause,
+    GracePeriodClause,
     Identifier,
     IntervalClause,
     LimitClause,
@@ -35,6 +36,9 @@ class KsqlTransformer(Transformer):
 
     def from_clause(self, items: Sequence[Any]) -> FromClause:
         return FromClause.transform(items)
+
+    def grace_period_clause(self, items: Sequence[Any]) -> GracePeriodClause:
+        return GracePeriodClause.transform(items)
 
     def identifier(self, items: Sequence[Any]) -> Identifier:
         return Identifier.transform(items)

@@ -7,6 +7,7 @@ from .drop_table import DropTableStatement
 from .emit_clause import EmitClause
 from .fragments import Fragment
 from .from_clause import FromClause
+from .grace_period_clause import GracePeriodClause
 from .group_by_clause import GroupByClause
 from .having_clause import HavingClause
 from .identifier import Identifier
@@ -41,9 +42,10 @@ __all__ = [
     'EmitClause',
     'Fragment',
     'FromClause',
+    'GracePeriodClause',
     'GroupByClause',
     'HavingClause',
-    'identifier',
+    'Identifier',
     'IntervalClause',
     'LimitClause',
     'PartitionByClause',
