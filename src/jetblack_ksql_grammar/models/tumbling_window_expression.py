@@ -19,7 +19,7 @@ class TumblingWindowExpression:
     ) -> None:
         self.window_size = window_size
         self.window_unit = window_unit
-        self.retantion_clause = retention_clause
+        self.retention_clause = retention_clause
         self.grace_period_clause = grace_period_clause
 
     @classmethod
@@ -53,8 +53,8 @@ class TumblingWindowExpression:
     def __str__(self) -> str:
         stmt = f"TUMBLING (SIZE {self.window_size} {self.window_unit}"
 
-        if self.retantion_clause:
-            stmt += f", {self.retantion_clause}"
+        if self.retention_clause:
+            stmt += f", {self.retention_clause}"
 
         if self.grace_period_clause:
             stmt += f", {self.grace_period_clause}"
@@ -68,7 +68,7 @@ class TumblingWindowExpression:
             f"{classname(self)}("
             f"window_size={self.window_size!r},"
             f"window_unit={self.window_unit!r},"
-            f"retantion_clause={self.retantion_clause!r},"
+            f"retantion_clause={self.retention_clause!r},"
             f"grace_period_clause={self.grace_period_clause!r})"
         )
 
@@ -78,6 +78,6 @@ class TumblingWindowExpression:
         return (
             self.window_size == other.window_size and
             self.window_unit == other.window_unit and
-            self.retantion_clause == other.retantion_clause and
+            self.retention_clause == other.retention_clause and
             self.grace_period_clause == other.grace_period_clause
         )

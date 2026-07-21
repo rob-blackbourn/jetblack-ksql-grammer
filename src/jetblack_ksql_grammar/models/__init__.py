@@ -10,6 +10,7 @@ from .from_clause import FromClause
 from .grace_period_clause import GracePeriodClause
 from .group_by_clause import GroupByClause
 from .having_clause import HavingClause
+from .hopping_window_expression import HoppingWIndowExpression
 from .identifier import Identifier
 from .interval_clause import IntervalClause
 from .limit_clause import LimitClause
@@ -46,6 +47,7 @@ __all__ = [
     'GracePeriodClause',
     'GroupByClause',
     'HavingClause',
+    'HoppingWIndowExpression',
     'Identifier',
     'IntervalClause',
     'LimitClause',

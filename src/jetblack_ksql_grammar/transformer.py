@@ -7,6 +7,7 @@ from .models import (
     AlterSystem,
     FromClause,
     GracePeriodClause,
+    HoppingWIndowExpression,
     Identifier,
     IntervalClause,
     LimitClause,
@@ -40,6 +41,9 @@ class KsqlTransformer(Transformer):
 
     def grace_period_clause(self, items: Sequence[Any]) -> GracePeriodClause:
         return GracePeriodClause.transform(items)
+
+    def hopping_window_expression(self, items: Sequence[Any]) -> HoppingWIndowExpression:
+        return HoppingWIndowExpression.transform(items)
 
     def identifier(self, items: Sequence[Any]) -> Identifier:
         return Identifier.transform(items)
