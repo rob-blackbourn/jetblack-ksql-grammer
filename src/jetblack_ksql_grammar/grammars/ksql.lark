@@ -106,7 +106,7 @@ select_clause : SELECT select_item ("," select_item)*
 
 from_clause : FROM relation
 
-window_clause : WINDOW  window_expression
+window_clause : WINDOW (IDENTIFIER)? window_expression
 
 where_clause : WHERE boolean_expression
 
@@ -142,7 +142,9 @@ retention_clause : RETENTION INT_VALUE window_unit
 
 grace_period_clause : GRACE PERIOD INT_VALUE window_unit
 
-window_expression : (IDENTIFIER)? ( tumbling_window_expression | hopping_window_expression | session_window_expression )
+? window_expression : tumbling_window_expression
+                    | hopping_window_expression
+                    | session_window_expression
 
 tumbling_window_expression : TUMBLING "(" SIZE INT_VALUE window_unit ("," retention_clause)? ("," grace_period_clause)? ")"
 
