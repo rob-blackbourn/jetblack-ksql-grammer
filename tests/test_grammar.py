@@ -83,6 +83,29 @@ SELECT * FROM users;
     assert str(statement) == ksql.strip()
 
 
+def test_tumbling_push_select_all() -> None:
+
+    ksql_parser = Lark(KSQL_GRAMMAR, start='statements')
+
+    ksql = """\
+SELECT
+    windowstart,
+    windowend,
+    item_id,
+    SUM(quantity)
+  FROM orders
+  WINDOW TUMBLING (SIZE 20 SECONDS)
+  GROUP BY item_id
+  EMIT CHANGES;
+"""
+    tree = ksql_parser.parse(ksql)
+    transformer = KsqlTransformer()
+    statements = transformer.transform(tree)
+    assert len(statements) == 1
+    statement = statements[0]
+    assert str(statement) == ksql.strip()
+
+
 def test_create_stream() -> None:
 
     ksql_parser = Lark(KSQL_GRAMMAR, start='statements')

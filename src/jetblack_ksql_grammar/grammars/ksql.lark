@@ -142,7 +142,7 @@ retention_clause : RETENTION INT_VALUE window_unit
 
 grace_period_clause : GRACE PERIOD INT_VALUE window_unit
 
-? window_expression : tumbling_window_expression
+window_expression : tumbling_window_expression
                     | hopping_window_expression
                     | session_window_expression
 
@@ -152,7 +152,7 @@ hopping_window_expression : HOPPING "(" SIZE INT_VALUE window_unit "," ADVANCE B
 
 session_window_expression : SESSION "(" INT_VALUE window_unit ("," retention_clause)? ("," grace_period_clause)? ")"
 
-? window_unit : DAY
+?window_unit : DAY
               | HOUR
               | MINUTE
               | SECOND
@@ -198,19 +198,19 @@ columns : "(" identifier ("," identifier)* ")"
 
 relation_primary : source_name # table_name
 
-expression : boolean_expression
+?expression : boolean_expression
 
-boolean_expression : predicated                                 # boolean_default
-                   | NOT boolean_expression                     # logical_not
-                   | boolean_expression AND boolean_expression  # logical_binary
-                   | boolean_expression OR boolean_expression   # logical_binary
+boolean_expression : predicated                                 -> boolean_default
+                   | NOT boolean_expression                     -> logical_not
+                   | boolean_expression AND boolean_expression  -> logical_binary
+                   | boolean_expression OR boolean_expression   -> logical_binary
 
 predicated : value_expression predicate?
 
 predicate : comparison_operator value_expression                # comparison
           | NOT? BETWEEN value_expression AND value_expression  # between
           | NOT? IN "(" expression ("," expression)* ")"        # in_list
-          | NOT? LIKE value_expression (ESCAPE STRING)?   		# like
+          | NOT? LIKE value_expression (ESCAPE STRING)?   	# like
           | IS NOT? NULL                                        # null_predicate
           | IS NOT? DISTINCT FROM value_expression              # distinct_from
 
