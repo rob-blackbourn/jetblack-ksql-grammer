@@ -170,10 +170,10 @@ maybe_bracketed_values : values | bracketed_values
 
 select_item  : expression alias?                              -> select_single
              | primary_expression STRUCT_FIELD_REF ASTERISK   -> select_struct_all
-             | identifier "." ASTERISK                        -> select_table_all
+             | IDENTIFIER "." ASTERISK                        -> select_table_all
              | ASTERISK                                       -> select_all
 
-?relation : aliased_relation joined_source*
+relation : aliased_relation joined_source*
 
 joined_source : join_type JOIN aliased_relation join_window? join_criteria
 
@@ -231,7 +231,7 @@ columns : "(" identifier ("," identifier)* ")"
                     | identifier "(" (function_argument ("," function_argument)* ("," lambda_function)*)? ")" -> function_call
                     | primary_expression "[" value_expression "]"                                             -> subscript
                     | identifier                                                                              -> column_reference
-                    | identifier "." identifier                                                               -> qualified_column_reference
+                    | IDENTIFIER "." identifier                                                               -> qualified_column_reference
                     | primary_expression STRUCT_FIELD_REF identifier                                          -> dereference
                     | "(" expression ")"                                                                      -> parenthesized_expression
 
@@ -261,7 +261,7 @@ type_parameter: UINT_VALUE | "STRING"
 variable_name  : IDENTIFIER
 variable_value : STRING
 
-source_name : identifier
+?source_name : identifier
 
 identifier : VARIABLE               # -> variable_identifier
            | IDENTIFIER             # -> unquoted_identifier
