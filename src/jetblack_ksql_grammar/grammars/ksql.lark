@@ -108,13 +108,13 @@ from_clause : FROM relation
 
 window_clause : WINDOW (IDENTIFIER)? window_expression
 
-where_clause : WHERE boolean_expression
+where_clause : WHERE expression
 
 group_by_clause : GROUP BY maybe_bracketed_values
 
 partition_by_clause : PARTITION BY maybe_bracketed_values
 
-having_clause : HAVING boolean_expression
+having_clause : HAVING expression
 
 emit_clause : EMIT (CHANGES | FINAL)
 
@@ -190,7 +190,7 @@ within_expression : "(" join_window_size "," join_window_size ")" (grace_period_
 
 join_window_size : number window_unit
 
-join_criteria : ON boolean_expression
+join_criteria : ON expression
 
 aliased_relation : relation_primary (AS? source_name)?
 
@@ -198,14 +198,12 @@ columns : "(" identifier ("," identifier)* ")"
 
 relation_primary : source_name # table_name
 
-?expression : boolean_expression
+?expression : predicated
+            | NOT expression             -> logical_not
+            | expression AND expression  -> logical_binary
+            | expression OR expression   -> logical_binary
 
-boolean_expression : predicated                                 -> boolean_default
-                   | NOT boolean_expression                     -> logical_not
-                   | boolean_expression AND boolean_expression  -> logical_binary
-                   | boolean_expression OR boolean_expression   -> logical_binary
-
-predicated : value_expression predicate?
+?predicated : value_expression predicate?
 
 predicate : comparison_operator value_expression                # comparison
           | NOT? BETWEEN value_expression AND value_expression  # between
@@ -214,28 +212,28 @@ predicate : comparison_operator value_expression                # comparison
           | IS NOT? NULL                                        # null_predicate
           | IS NOT? DISTINCT FROM value_expression              # distinct_from
 
-value_expression : primary_expression                                              # value_expression_default
-                 | value_expression AT time_zone_specifier                         # at_time_zone
-                 | (MINUS | PLUS) value_expression                                 # arithmetic_unary
-                 | value_expression (ASTERISK | SLASH | PERCENT) value_expression  # arithmetic_binary
-                 | value_expression (PLUS | MINUS) value_expression                # arithmetic_binary
-                 | value_expression CONCAT value_expression                        # concatenation
+?value_expression : primary_expression                                              # value_expression_default
+                  | value_expression AT time_zone_specifier                         -> at_time_zone
+                  | (MINUS | PLUS) value_expression                                 -> arithmetic_unary
+                  | value_expression (ASTERISK | SLASH | PERCENT) value_expression  -> arithmetic_binary
+                  | value_expression (PLUS | MINUS) value_expression                -> arithmetic_binary
+                  | value_expression CONCAT value_expression                        -> concatenation
 
-primary_expression : literal                                                                                 # literal_expression
-                   | identifier STRING                                                                       # type_constructor
-                   | CASE value_expression when_clause+ (ELSE expression)? END                               # simple_case
-                   | CASE when_clause+ (ELSE expression)? END                                                # searched_case
-                   | CAST "(" expression AS type ")"                                                         # cast
-                   | ARRAY "[" (expression ("," expression)*)? "]"                                           # array_constructor
-                   | MAP "(" (expression ASSIGN expression ("," expression ASSIGN expression)*)? ")"         # map_constructor
-                   | STRUCT "(" (identifier ASSIGN expression ("," identifier ASSIGN expression)*)? ")"      # struct_constructor
-                   | identifier "(" ASTERISK ")"                              		                     # function_call_all
-                   | identifier "(" (function_argument ("," function_argument)* ("," lambda_function)*)? ")" # function_call
-                   | primary_expression "[" value_expression "]"                                             # subscript
-                   | identifier                                                                              # column_reference
-                   | identifier "." identifier                                                               # qualified_column_reference
-                   | primary_expression STRUCT_FIELD_REF identifier                                          # dereference
-                   | "(" expression ")"                                                                      # parenthesized_expression
+primary_expression : literal                                                                                 #  literal_expression
+                   | identifier STRING                                                                       -> type_constructor
+                   | CASE value_expression when_clause+ (ELSE expression)? END                               -> simple_case
+                   | CASE when_clause+ (ELSE expression)? END                                                -> searched_case
+                   | CAST "(" expression AS type ")"                                                         -> cast
+                   | ARRAY "[" (expression ("," expression)*)? "]"                                           -> array_constructor
+                   | MAP "(" (expression ASSIGN expression ("," expression ASSIGN expression)*)? ")"         -> map_constructor
+                   | STRUCT "(" (identifier ASSIGN expression ("," identifier ASSIGN expression)*)? ")"      -> struct_constructor
+                   | identifier "(" ASTERISK ")"                              		                     -> function_call_all
+                   | identifier "(" (function_argument ("," function_argument)* ("," lambda_function)*)? ")" -> function_call
+                   | primary_expression "[" value_expression "]"                                             -> subscript
+                   | identifier                                                                              -> column_reference
+                   | identifier "." identifier                                                               -> qualified_column_reference
+                   | primary_expression STRUCT_FIELD_REF identifier                                          -> dereference
+                   | "(" expression ")"                                                                      -> parenthesized_expression
 
 function_argument : expression
                   | window_unit
