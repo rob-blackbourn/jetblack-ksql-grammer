@@ -5,6 +5,7 @@ from lark import Transformer, Token
 from .models import (
     AliasedRelation,
     AlterSystem,
+    ColumnReference,
     FromClause,
     GracePeriodClause,
     HoppingWIndowExpression,
@@ -12,12 +13,14 @@ from .models import (
     IntervalClause,
     LimitClause,
     Print,
+    QualifiedColumnReference,
     Query,
     QueryStatement,
     RelationDefault,
     RetentionClause,
     SelectAll,
     SelectClause,
+    SelectSingle,
     SessionWindowExpression,
     SetProperty,
     TumblingWindowExpression,
@@ -34,6 +37,9 @@ class KsqlTransformer(Transformer):
 
     def alter_system(self, items: Sequence[Any]) -> AlterSystem:
         return AlterSystem.transform(items)
+
+    def column_reference(self, items: Sequence[Any]) -> ColumnReference:
+        return ColumnReference.transform(items)
 
     def command_statement(self, items: Sequence[Any]):
         return items[0]
@@ -59,6 +65,9 @@ class KsqlTransformer(Transformer):
     def print(self, tokens: Sequence[Any]) -> Print:
         return Print.transform(tokens)
 
+    def qualified_column_reference(self, items: Sequence[Any]) -> QualifiedColumnReference:
+        return QualifiedColumnReference.transform(items)
+
     def query(self, items: Sequence[Any]) -> Query:
         return Query.transform(items)
 
@@ -77,8 +86,8 @@ class KsqlTransformer(Transformer):
     def retention_clause(self, items: Sequence[Any]) -> RetentionClause:
         return RetentionClause.transform(items)
 
-    def select_single(self, value: Sequence[Any]) -> Any:
-        return value[0]
+    def select_single(self, items: Sequence[Any]) -> SelectSingle:
+        return transform_single_value(SelectSingle, items)
 
     def select_struct_all(self, value: Sequence[Any]) -> Any:
         return value[0]

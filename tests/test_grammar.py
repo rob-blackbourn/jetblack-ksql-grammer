@@ -89,7 +89,7 @@ def test_tumbling_push_select_all() -> None:
 
     ksql = """\
 SELECT
-    windowstart,
+    windowstart AS a,
     windowend,
     item_id,
     SUM(quantity)
