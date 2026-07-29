@@ -168,7 +168,7 @@ bracketed_values : "(" values? ")"
 maybe_bracketed_values : values | bracketed_values
 
 
-select_item  : expression alias?                              -> select_single
+select_item  : expression _alias?                             -> select_single
              | primary_expression STRUCT_FIELD_REF ASTERISK   -> select_struct_all
              | IDENTIFIER "." ASTERISK                        -> select_table_all
              | ASTERISK                                       -> select_all
@@ -191,9 +191,9 @@ join_window_size : number window_unit
 
 join_criteria : ON expression
 
-aliased_relation : relation_primary alias?
+aliased_relation : relation_primary _alias?
 
-alias : AS? IDENTIFIER
+_alias : AS? IDENTIFIER
 
 columns : "(" identifier ("," identifier)* ")"
 
