@@ -9,15 +9,15 @@ def main() -> None:
 
     ksql = """\
 SELECT
-    s.security_id,
-    s.description,
-    c.ccy
+    CASE
+        WHEN orderunits < 2.0 THEN 'small'
+        WHEN orderunits < 4.0 THEN 'medium'
+        ELSE 'large'
+    END AS case_result
 FROM
-    security AS s
-INNER JOIN
-    currency AS c
-ON
-    c.currency_id = s.currency_id;
+    orders
+EMIT
+    CHANGES;
 """
     tree = KSQL_PARSER.parse(ksql)
     print(tree.pretty())
