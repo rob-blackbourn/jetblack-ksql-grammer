@@ -22,8 +22,8 @@ command_statement : show_statement
                   | alter_statement
                   | debug_statement
 
-assert_statement : ASSERT VALUES source_name columns? VALUES bracketed_values                     # assert_values
-                 | ASSERT NULL VALUES source_name columns? KEY bracketed_values                   # assert_tombstone
+assert_statement : ASSERT VALUES source_name columns? VALUES bracketed_values         # assert_values
+                 | ASSERT NULL VALUES source_name columns? KEY bracketed_values       # assert_tombstone
                  | ASSERT STREAM source_name table_elements? with_table_properties?   # assert_stream
                  | ASSERT TABLE source_name table_elements? with_table_properties?    # assert_table
 
@@ -168,13 +168,12 @@ bracketed_values : "(" values? ")"
 maybe_bracketed_values : values | bracketed_values
 
 
-select_item  : expression (AS? identifier)?                   -> select_single
+select_item  : expression alias?                              -> select_single
              | primary_expression STRUCT_FIELD_REF ASTERISK   -> select_struct_all
              | identifier "." ASTERISK                        -> select_table_all
              | ASTERISK                                       -> select_all
 
-relation : aliased_relation joined_source+  -> join_relation
-         | aliased_relation                 -> relation_default
+?relation : aliased_relation joined_source*
 
 joined_source : join_type JOIN aliased_relation join_window? join_criteria
 
@@ -192,11 +191,13 @@ join_window_size : number window_unit
 
 join_criteria : ON expression
 
-aliased_relation : relation_primary (AS? source_name)?
+aliased_relation : relation_primary alias?
+
+alias : AS? IDENTIFIER
 
 columns : "(" identifier ("," identifier)* ")"
 
-relation_primary : source_name # table_name
+?relation_primary : source_name # table_name
 
 ?expression : predicated
             | NOT expression             -> logical_not
