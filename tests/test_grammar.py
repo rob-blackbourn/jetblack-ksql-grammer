@@ -89,11 +89,14 @@ def test_tumbling_push_select_all() -> None:
 
     ksql = """\
 SELECT
-    item_id
-FROM
-    orders
-WHERE
-    item_id = 42;
+    windowstart,
+    windowend,
+    item_id,
+    SUM(quantity)
+  FROM orders
+  WINDOW TUMBLING (SIZE 20 SECONDS)
+  GROUP BY item_id
+  EMIT CHANGES;
 """
     tree = ksql_parser.parse(ksql)
     transformer = KsqlTransformer()
