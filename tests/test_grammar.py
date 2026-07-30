@@ -92,7 +92,7 @@ SELECT
     windowstart AS a,
     windowend,
     item_id,
-    SUM(quantity)
+    SUM(quantity, a)
   FROM orders
   WINDOW TUMBLING (SIZE 20 SECONDS)
   GROUP BY item_id

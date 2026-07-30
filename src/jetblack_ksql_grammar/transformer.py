@@ -86,20 +86,20 @@ class KsqlTransformer(Transformer):
     def retention_clause(self, items: Sequence[Any]) -> RetentionClause:
         return RetentionClause.transform(items)
 
+    def select_all(self, value: Sequence[Any]) -> SelectAll:
+        return SelectAll.transform(value)
+
+    def select_clause(self, items: Sequence[Any]) -> SelectClause:
+        return SelectClause.transform(items)
+
     def select_single(self, items: Sequence[Any]) -> SelectSingle:
-        return transform_single_value(SelectSingle, items)
+        return SelectSingle.transform(items)
 
     def select_struct_all(self, value: Sequence[Any]) -> Any:
         return value[0]
 
     def select_table_all(self, value: Sequence[Any]) -> Any:
         return value[0]
-
-    def select_all(self, value: Sequence[Any]) -> SelectAll:
-        return SelectAll.transform(value)
-
-    def select_clause(self, items: Sequence[Any]) -> SelectClause:
-        return SelectClause.transform(items)
 
     def session_window_expression(self, items: Sequence[Any]) -> SessionWindowExpression:
         return SessionWindowExpression.transform(items)
